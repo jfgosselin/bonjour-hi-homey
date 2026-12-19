@@ -50,6 +50,7 @@ from agent.skill import Skill
 from agent.soul import PAUSE_SECONDS, REINFORCE_AT, Soul, clean_spoken, load_soul, spoken_delivery
 from agent.stt import LocalSTTService, load_recognizer
 from agent.turns import DropEcho, Echo, HeardSpoken, STOP_WORDS, StopWordsOrMinWords
+from agent.voice_level import VoiceLevel
 from bench.voice import VOICES as VOICES_DIR, active_voices
 
 load_dotenv(override=True)
@@ -309,6 +310,7 @@ async def run_bot(transport, skills: list[Skill], memory: LongTermMemory | None 
     context = LLMContext([{"role": "system", "content": ""}], tools=ToolsSchema(standard_tools=tools) if tools else NOT_GIVEN)
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(
         vad_analyzer=SileroVADAnalyzer(),
+        audio_idle_timeout=3,  # the watch's microphone comes over Wi-Fi, which stalls for a second at times
         # The end of turn is left to the default stop rule: Smart Turn v3, run locally.
         user_turn_strategies=UserTurnStrategies(start=[StopWordsOrMinWords(min_words=3)])),
         # spec 8.4: short-term memory is summarized as it nears the 16k context; 4 characters count as one token,
@@ -329,6 +331,7 @@ async def run_bot(transport, skills: list[Skill], memory: LongTermMemory | None 
         llm,
         ServiceSwitcher(services=list(tts.values())),  # the first one, French, speaks until a switch
         transport.output(),
+        VoiceLevel(),  # the voice level the phone's sphere moves with
         HeardSpoken(echo),
         assistant_aggregator,
     ])
@@ -379,6 +382,10 @@ if __name__ == "__main__":
                 request.headers.get("origin"), request.headers.get("host")):
             return PlainTextResponse("forbidden", status_code=403)
         return await call_next(request)
+
+    from agent.watch import add_routes as add_watch_routes
+
+    add_watch_routes(run.app, lambda transport: run_bot(transport, *skills_and_memory()))  # the watch app, over HTTP
 
     from contextlib import asynccontextmanager
 

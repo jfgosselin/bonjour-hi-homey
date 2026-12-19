@@ -120,6 +120,8 @@ class Parakeet:
         return []
 
     def finish(self) -> STTEvent:
+        if not self.pieces:  # speech detection can end a turn before any audio came (the watch's Wi-Fi stalls)
+            return STTEvent("", True, None)
         result = self.model.generate(self._mx.array(np.concatenate(self.pieces)))
         return STTEvent(result.text.strip(), True, None)
 

@@ -7,6 +7,8 @@ settings:
   base:
     # The owner's Apple team id (10 characters, Xcode > Settings > Accounts). Empty builds for the simulator only.
     DEVELOPMENT_TEAM: ""
+    # Change it to a name of your own if Xcode says it is taken; the watch app's id follows it.
+    APP_BUNDLE_ID: local.voiceagent.app
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
 packages:
@@ -20,13 +22,14 @@ targets:
   VoiceAgent:
     type: application
     platform: iOS
-    sources: [VoiceAgent]
+    sources: [VoiceAgent, Shared]
     dependencies:
       - package: PipecatClientIOSSmallWebrtc
       - package: PipecatClientIOS
+      - target: VoiceAgentWatch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: local.voiceagent.app
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1"
     info:
       path: VoiceAgent/Info.plist
@@ -43,6 +46,26 @@ targets:
             ts.net:
               NSIncludesSubdomains: true
               NSExceptionAllowsInsecureHTTPLoads: true
+  VoiceAgentWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [VoiceAgentWatch, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).watchkitapp
+        # The watch computes the sphere on its CPU: unoptimized Swift is about 35 times slower, too slow even to try it.
+        SWIFT_OPTIMIZATION_LEVEL: -O
+    info:
+      path: VoiceAgentWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Voice Agent
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(APP_BUNDLE_ID)
+        NSMicrophoneUsageDescription: The agent listens to what you say.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        WKBackgroundModes: [mindfulness]  # keeps the app in front through a conversation (WKExtendedRuntimeSession)
   VoiceAgentTests:
     type: bundle.unit-test
     platform: iOS

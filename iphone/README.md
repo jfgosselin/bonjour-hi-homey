@@ -1,6 +1,6 @@
 # Voice Agent iPhone app
 
-A SwiftUI app that talks to the bot on the Mac (`mac/agent/bot.py`) through the Pipecat SmallWebRTC client (`pipecat-client-ios-small-webrtc` 1.4.0). One screen: connect and disconnect, mute, live transcript, connection state. The gear button opens the settings: host and port of the Mac (default `my-mac.tailnet-name.ts.net`, port 7860). The app sends its WebRTC offer to `http://<host>:<port>/api/offer`, the endpoint of the Pipecat runner. There is no STUN or TURN server, so the iPhone and the Mac must be on the same network or on the same tailnet.
+A SwiftUI app that talks to the bot on the Mac (`mac/agent/bot.py`) through the Pipecat SmallWebRTC client (`pipecat-client-ios-small-webrtc` 1.4.0). One screen: a sphere that moves with the agent's voice (tap it to connect or hang up), mute, an optional transcript, connection state. The gear button opens the settings: host and port of the Mac (default `my-mac.tailnet-name.ts.net`, port 7860). The app sends its WebRTC offer to `http://<host>:<port>/api/offer`, the endpoint of the Pipecat runner. There is no STUN or TURN server, so the iPhone and the Mac must be on the same network or on the same tailnet.
 
 ## Generate the Xcode project
 
@@ -54,3 +54,17 @@ xcodebuild -project VoiceAgent.xcodeproj -scheme VoiceAgent -destination 'platfo
 If `xcodebuild` says "CoreSimulator is out of date", open Xcode once and let it install its components (it asks for the Mac's admin password); until then simulators cannot run. If the first build waits at "Checking out WebRTC", look for a keychain dialog from `xcodebuild` and answer it; the WebRTC download needs no password.
 
 The screen-locked use relies on the background audio mode: keep a session connected, lock the iPhone, and the conversation continues.
+
+## The Apple Watch app
+
+`VoiceAgentWatch/` is a standalone watch app: tap the sphere to talk, tap again to end, and turn the Digital Crown for the volume. It talks to the Mac directly over HTTP on the home Wi-Fi (see the main README for why not WebRTC), so it needs the Mac's address on the home network: enter it in the iPhone app's settings, under **Watch**. The iPhone app passes it to the watch; the iPhone is not needed after that.
+
+It comes with the iPhone app. To install it alone from the command line, with the watch awake and in Developer Mode:
+
+```sh
+xcodebuild -project VoiceAgent.xcodeproj -scheme VoiceAgentWatch -destination 'generic/platform=watchOS' \
+  -derivedDataPath build DEVELOPMENT_TEAM=<team id> -allowProvisioningUpdates build
+xcrun devicectl device install app --device <watch identifier> build/Build/Products/Debug-watchos/VoiceAgentWatch.app
+```
+
+watchOS dims the screen when you lower your wrist; the conversation goes on while it is dim (for up to an hour), and a tap or a raised wrist brings the sphere back.

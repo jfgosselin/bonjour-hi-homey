@@ -10,6 +10,8 @@ final class Session {
     private(set) var micOn = true
     private(set) var conversation = Conversation()
     private(set) var error: String?
+    /// The agent's voice level, for the sphere.
+    let meter = VoiceMeter()
     private var client: PipecatClient?
 
     var active: Bool { client != nil }
@@ -36,6 +38,7 @@ final class Session {
     func disconnect() {
         guard let client else { return }
         self.client = nil
+        meter.target = 0
         Task {
             try? await client.disconnect()
             client.release()
@@ -55,6 +58,12 @@ final class Session {
 extension Session: @preconcurrency PipecatClientDelegate {
     func onTransportStateChanged(state: TransportState) {
         self.state = state
+    }
+
+    /// The Mac sends {"voice": level} about 20 times a second while the agent speaks (mac/agent/voice_level.py).
+    func onServerMessage(data: Any) {
+        guard case .object(let fields)? = data as? Value, case .number(let level)?? = fields["voice"] else { return }
+        meter.target = Float(level)
     }
 
     func onDisconnected() {

@@ -1,10 +1,10 @@
-<p align="center"><img src="assets/icon.svg" width="88" height="88" alt=""></p>
+<p align="center"><img src="assets/icon.png" width="88" height="88" alt=""></p>
 
 <h1 align="center">Bonjour-Hi</h1>
 
 <p align="center">
 A private, bilingual (French/English) voice assistant that runs entirely on your Mac.<br>
-Talk to it from your iPhone, control your Homey smart home, and give it a cloned voice and a personality of your own.
+Talk to it from your iPhone or Apple Watch, control your Homey smart home, and give it a cloned voice and a personality of your own.
 </p>
 
 <p align="center">
@@ -13,13 +13,14 @@ Talk to it from your iPhone, control your Homey smart home, and give it a cloned
 <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776ab">
 <img alt="Built with Pipecat" src="https://img.shields.io/badge/built%20with-Pipecat-7c3aed">
 <img alt="iOS 17+" src="https://img.shields.io/badge/iOS-17%2B-lightgrey">
+<img alt="watchOS 10+" src="https://img.shields.io/badge/watchOS-10%2B-lightgrey">
 </p>
 
 ---
 
-You tap **Connect** on your iPhone and talk. The Mac hears you, understands French, English and the mix of both ("Allume le *living room light*"), switches your lights or reads your thermostat through Homey, remembers what you told it last week, and answers out loud in a voice you cloned, with a character you wrote.
+You tap the sphere on your iPhone or Apple Watch and talk. The Mac hears you, understands French, English and the mix of both ("Allume le *living room light*"), switches your lights or reads your thermostat through Homey, remembers what you told it last week, and answers out loud in a voice you cloned, with a character you wrote.
 
-No cloud, no account, no subscription. The models, the memory, the voices and the personality all stay on the Mac. The phone only carries audio.
+No cloud, no account, no subscription. The models, the memory, the voices and the personality all stay on the Mac. The phone and the watch only carry audio, and the sphere on their screen moves with the agent's voice.
 
 ## Contents
 
@@ -47,7 +48,7 @@ No cloud, no account, no subscription. The models, the memory, the voices and th
 
 ## How it works
 
-Two devices. The **iPhone app** is a thin client: a microphone, a speaker and a transcript. The **Mac** does everything else, inside one [Pipecat](https://github.com/pipecat-ai/pipecat) pipeline per call, with the models running locally on Apple Silicon.
+The **iPhone app** and the **Apple Watch app** are thin clients: a microphone, a speaker, and a sphere of points that moves with the agent's voice (on the iPhone, the transcript is one tap away). The **Mac** does everything else, inside one [Pipecat](https://github.com/pipecat-ai/pipecat) pipeline per call, with the models running locally on Apple Silicon.
 
 ![Architecture: the iPhone app sends a WebRTC offer to the Pipecat runner on the Mac, then streams microphone audio to the Pipecat pipeline, which calls Parakeet v3, llama.cpp (Gemma 4 E4B), Pocket TTS, long-term memory and the Homey Pro, and streams the spoken reply back.](docs/images/architecture.svg)
 
@@ -55,6 +56,15 @@ Two devices. The **iPhone app** is a thin client: a microphone, a speaker and a 
 2. Microphone audio streams to the Mac over **WebRTC** (peer to peer, no STUN or TURN server: same Wi-Fi or same tailnet).
 3. The pipeline turns speech into text, decides when you have finished, builds the prompt (instructions, soul, device list, recalled memories), asks the language model, runs any Homey action it calls, and speaks the answer.
 4. The spoken reply and the live transcript stream back to the phone.
+
+### The Apple Watch
+
+The watch talks to the same pipeline, but not over WebRTC. watchOS allows a live connection (WebRTC, WebSocket) only during a phone-style call, and during a call the system's call screen covers the app ([Apple TN3135](https://developer.apple.com/documentation/technotes/tn3135-low-level-networking-on-watchos)). Plain HTTP is always allowed, so the watch app uses it, still full duplex:
+
+- The watch posts its microphone (16 kHz, 16-bit) to `/watch/audio` ten times a second.
+- The agent's voice comes back on one `GET /watch/stream` that stays open for the whole conversation.
+- Turns and interruptions are the pipeline's, as on the phone: talk over the agent and it stops. The watch cancels its own echo (Apple's voice processing); the Mac raises the quiet watch microphone and makes the agent's voice louder for the small speaker.
+- The watch needs the Mac's address on the home Wi-Fi (it cannot use Tailscale). You enter it once in the iPhone app's settings, which passes it to the watch.
 
 ## Where Pipecat fits
 
@@ -76,6 +86,8 @@ The pipeline, in the order frames flow (`mac/agent/bot.py`):
 | 8 | `ServiceSwitcher` of `PocketTTSService` | Pipecat | One **Pocket TTS** per language with its cloned voice; the soul-aware version turns "..." into a short silence and strips stage directions. |
 | 9 | `SmallWebRTCTransport.output()` | Pipecat | Streams the reply to the phone, and stops it at once on an interruption. |
 | 10 | `HeardSpoken` + assistant aggregator | this repo + Pipecat | Remembers what was spoken (for the echo filter), adds the reply to the context, summarizes the context near 10,000 tokens. |
+
+For the watch, `WatchTransport` (`mac/agent/watch.py`) replaces the WebRTC transport at steps 1 and 9: a small custom transport on Pipecat's `BaseInputTransport` and `BaseOutputTransport`, so every other processor is the same. After step 9, `VoiceLevel` sends the voice's loudness to the phone, for its sphere.
 
 Pipecat also provides the **runner** (the FastAPI server with `/api/offer` and a test page at `/client`) and the **iOS client** used by the iPhone app ([pipecat-client-ios-small-webrtc](https://github.com/pipecat-ai/pipecat-client-ios-small-webrtc)).
 
@@ -140,6 +152,8 @@ cd iphone && xcodegen generate && open VoiceAgent.xcodeproj
 
 Set your signing team, run it on your iPhone, then enter the Mac's address in the app's settings (its local IP address, or its Tailscale name `<mac>.<tailnet>.ts.net`). The full steps, including installation from the command line and the 7-day limit of a free Apple account, are in [iphone/README.md](iphone/README.md).
 
+For the Apple Watch: install the watch app (it comes with the iPhone app), then in the iPhone app's settings, under **Watch**, enter the Mac's address on your home network, such as `192.168.1.20`.
+
 ## Make it yours
 
 Everything personal lives in `mac/data/` and `mac/.env`, which are in `.gitignore`. The repository only holds the templates.
@@ -162,6 +176,8 @@ bonjour-hi-homey/
 ├── mac/                        runs on the Mac
 │   ├── agent/                  the voice agent
 │   │   ├── bot.py              the Pipecat pipeline and the server entry point
+│   │   ├── watch.py            the Apple Watch's way in: a Pipecat transport over HTTP
+│   │   ├── voice_level.py      the agent's voice level, for the phone's sphere
 │   │   ├── stt.py              Parakeet v3 as a Pipecat speech-to-text service
 │   │   ├── turns.py            interruption rules and the echo filter
 │   │   ├── soul.py             soul files and spoken-delivery cleanup
@@ -177,7 +193,9 @@ bonjour-hi-homey/
 │   ├── pyproject.toml
 │   └── data/                   (git-ignored) your voices, souls, prompt, device list, memory
 ├── iphone/                     runs on the iPhone
-│   ├── VoiceAgent/             SwiftUI app: connect, mute, live transcript, settings
+│   ├── VoiceAgent/             SwiftUI app: the sphere, mute, transcript, settings
+│   ├── VoiceAgentWatch/        the Apple Watch app: the sphere, live over HTTP
+│   ├── Shared/                 code and app icon used by both apps
 │   ├── VoiceAgentTests/
 │   └── project.yml             XcodeGen project (the .xcodeproj is generated)
 ├── docs/                       guides and diagrams
@@ -190,6 +208,7 @@ bonjour-hi-homey/
 
 - **Nothing leaves the Mac** except the Homey requests on your own network. The language model, speech recognition, speech synthesis, embeddings and memory all run locally.
 - **Local network only.** The server listens on every interface but refuses any HTTP request that is not from a private address, the loopback or the Tailscale range, and any request whose `Origin` or `Host` is not this Mac (against DNS rebinding). WebRTC media ports open only after an accepted request.
+- **The watch's audio is not encrypted.** The phone's WebRTC audio is encrypted; the watch's plain HTTP is not, so anyone on your home Wi-Fi could listen to a watch conversation.
 - **No password.** Any device on your home network or tailnet can start a call. Keep this in mind on a shared network.
 - **Limited home control.** The model may set lights, plugs, thermostats, heaters and blinds only. Every value is checked against the device's own capabilities before it is sent.
 - **Your data stays out of git.** Voices, souls, prompts, the device list, memory and keys are in `.gitignore`, and so is every audio file.

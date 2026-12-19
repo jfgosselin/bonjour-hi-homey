@@ -1,3 +1,4 @@
 VoiceAgent.xcodeproj/
 VoiceAgent/Info.plist
 build/
+VoiceAgentWatch/Info.plist
