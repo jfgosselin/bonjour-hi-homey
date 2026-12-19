@@ -1,0 +1,23 @@
+# Personal to one setup: never committed (see README, "Make it yours")
+#   voices, souls, custom system prompt, Homey device list, memory, models, benchmark clips
+data/
+mac/data/
+.env
+mac/.env
+#   plans, research and benchmark results: the local trail of the tech choices
+private/
+# Safety net: no audio file anywhere in the repository
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.aiff
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.claude/
+.archify/
+.DS_Store

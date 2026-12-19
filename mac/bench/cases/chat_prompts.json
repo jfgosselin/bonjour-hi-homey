@@ -1,0 +1,26 @@
+[
+ {"id": "fr-1", "lang": "fr", "messages": [
+   {"role": "user", "content": "Je pars à Lisbonne vendredi pour quatre jours."},
+   {"role": "assistant", "content": "Beau programme. Tu y vas pour le travail ou pour le plaisir ?"},
+   {"role": "user", "content": "Pour le plaisir. Je rentre quel jour, du coup ?"}]},
+ {"id": "fr-2", "lang": "fr", "messages": [
+   {"role": "user", "content": "Explique-moi en deux phrases pourquoi le ciel est bleu."}]},
+ {"id": "fr-3", "lang": "fr", "messages": [
+   {"role": "user", "content": "J'ai un meeting avec le design team à quinze heures, tu peux me résumer ce que c'est qu'un stand-up ?"}]},
+ {"id": "fr-4", "lang": "fr", "messages": [
+   {"role": "user", "content": "Si j'achète trois billets à quarante-sept dollars cinquante chacun, ça me coûte combien ?"}]},
+ {"id": "fr-5", "lang": "fr", "messages": [
+   {"role": "user", "content": "Salut, la journée a été longue. Dis-moi quelque chose de sympa."}]},
+ {"id": "en-1", "lang": "en", "messages": [
+   {"role": "user", "content": "My sister Maya is visiting next week with her two kids."},
+   {"role": "assistant", "content": "That sounds fun. How old are the kids?"},
+   {"role": "user", "content": "Six and nine. What could we do with them on a rainy day?"}]},
+ {"id": "en-2", "lang": "en", "messages": [
+   {"role": "user", "content": "In two sentences, what is the difference between weather and climate?"}]},
+ {"id": "en-3", "lang": "en", "messages": [
+   {"role": "user", "content": "I need to bring a tarte tatin to the dinner party, what is that exactly?"}]},
+ {"id": "en-4", "lang": "en", "messages": [
+   {"role": "user", "content": "A meeting starts at quarter past two and lasts ninety minutes. When does it end?"}]},
+ {"id": "en-5", "lang": "en", "messages": [
+   {"role": "user", "content": "Hey, I just got back from a run. How are you doing?"}]}
+]

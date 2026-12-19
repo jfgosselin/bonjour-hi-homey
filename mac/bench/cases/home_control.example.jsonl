@@ -1,0 +1,4 @@
+{"lang": "fr", "utterance": "Allume la lampe du salon.", "kind": "set", "device": "Lampe du salon", "capability": "onoff", "value": true}
+{"lang": "fr", "utterance": "Mets le thermostat du salon à vingt-deux degrés.", "kind": "set", "device": "Thermostat du salon", "capability": "target_temperature", "value": 22}
+{"lang": "en", "utterance": "Is the bedside lamp on?", "kind": "read", "device": "Lampe de chevet"}
+{"lang": "en", "utterance": "Dim the living room lamp to twenty percent.", "kind": "set", "device": "Lampe du salon", "capability": "dim", "value": 0.2}

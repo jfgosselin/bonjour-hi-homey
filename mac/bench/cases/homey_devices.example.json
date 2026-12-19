@@ -1,0 +1,8 @@
+[
+ {"id": "a1", "name": "Lampe du salon", "zone": "Salon", "class": "light", "capabilities": {"onoff": false, "dim": 0.4}},
+ {"id": "a2", "name": "Lampe de chevet", "zone": "Chambre", "class": "light", "capabilities": {"onoff": true, "dim": 1}},
+ {"id": "a3", "name": "Kitchen ceiling", "zone": "Cuisine", "class": "light", "capabilities": {"onoff": false}},
+ {"id": "a4", "name": "Thermostat du salon", "zone": "Salon", "class": "thermostat", "capabilities": {"target_temperature": 20.5, "measure_temperature": 19.8}},
+ {"id": "a5", "name": "Prise cafetière", "zone": "Cuisine", "class": "socket", "capabilities": {"onoff": false}},
+ {"id": "a6", "name": "Store du bureau", "zone": "Bureau", "class": "blinds", "capabilities": {"windowcoverings_set": 1}}
+]

@@ -1,0 +1,15 @@
+[
+  {"type": "function", "function": {
+    "name": "get_device",
+    "description": "Read one device with the current value of each capability.",
+    "parameters": {"type": "object", "properties": {
+      "device_id": {"type": "string"}}, "required": ["device_id"]}}},
+  {"type": "function", "function": {
+    "name": "set_capability",
+    "description": "Set one capability of one device. onoff takes true or false. dim, windowcoverings_set and volume_set take a number from 0 to 1: half is 0.5. For windowcoverings_set, 0 is closed and 1 is open. target_temperature takes degrees Celsius.",
+    "parameters": {"type": "object", "properties": {
+      "device_id": {"type": "string"},
+      "capability": {"type": "string", "description": "A capability name of that device, such as onoff, dim, target_temperature."},
+      "value": {"type": ["boolean", "number", "string"]}},
+      "required": ["device_id", "capability", "value"]}}}
+]

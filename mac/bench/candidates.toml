@@ -1,0 +1,118 @@
+# Candidates for the benchmarks. One [engines.<name>] table per LLM engine.
+#   base_url          OpenAI-compatible address
+#   start             how the engine is started for a run: 16,000-token context, model kept loaded
+#   version_cmd       prints the version recorded in the results row
+#   format            which model build the engine loads: a key of [models.<name>]
+#                     (a [models.<name>] key equal to the engine's name wins over the format key)
+#   pipecat_connector "yes" when Pipecat ships a ready-made service for it
+#   extra_body        the engine's way to turn thinking off, sent with every request
+
+# oMLX 0.8.5 (latest stable on 2026-12-17) runs from its release wheel in its own environment.
+# The oMLX app installed on this Mac (0.4.4) is not touched. data/models holds one link per model
+# to its folder in the Hugging Face cache; the link's name is the model id.
+[engines.omlx]
+base_url = "http://localhost:8000/v1"
+start = "uvx --python 3.12 --from 'omlx @ https://github.com/jundot/omlx/releases/download/v0.8.5/omlx-0.8.5-cp312-cp312-macosx_15_0_universal2.whl' omlx serve --model-dir data/models --host 127.0.0.1 --port 8000"
+version_cmd = "uvx --python 3.12 --from 'omlx @ https://github.com/jundot/omlx/releases/download/v0.8.5/omlx-0.8.5-cp312-cp312-macosx_15_0_universal2.whl' omlx --version"
+format = "mlx"
+pipecat_connector = "yes"
+extra_body = { chat_template_kwargs = { enable_thinking = false } }
+
+[engines.mlx-lm]
+base_url = "http://localhost:8081/v1"
+start = "uv run mlx_lm.server --model <mlx id> --port 8081"
+version_cmd = "uv run python -c 'import mlx_lm; print(mlx_lm.__version__)'"
+format = "mlx"
+pipecat_connector = "yes"
+extra_body = { chat_template_kwargs = { enable_thinking = false } }
+
+[engines."llama.cpp"]
+base_url = "http://localhost:8082/v1"
+start = "llama-server -m \"$(uvx hf download <gguf id> <file>.gguf)\" --jinja -c 16384 --host 127.0.0.1 --port 8082"
+version_cmd = "llama-server --version"
+format = "gguf"
+pipecat_connector = "yes"
+extra_body = { chat_template_kwargs = { enable_thinking = false } }
+
+# Its own server on port 11435, beside the Ollama app (port 11434), which keeps its own settings.
+[engines.ollama]
+base_url = "http://127.0.0.1:11435/v1"
+start = "OLLAMA_HOST=127.0.0.1:11435 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_KEEP_ALIVE=-1 ollama serve   (after: ollama pull <tag>)"
+version_cmd = "ollama --version"
+format = "ollama"
+pipecat_connector = "yes"
+extra_body = { reasoning_effort = "none" }  # this address ignores think = false (checked on 0.40.21)
+
+[engines.lmstudio]
+base_url = "http://localhost:1234/v1"
+start = "LM Studio app: Developer tab, start the server, load the model with context 16384"
+version_cmd = "defaults read /Applications/LM\\ Studio.app/Contents/Info CFBundleShortVersionString"
+format = "mlx"
+pipecat_connector = "yes"
+
+# Strata (github.com/Niko1221/Strata, MIT, 0.2.33 on 2026-12-17) is not installed yet. It loads only its own
+# model families (Qwen3.8-Flash-Next, Qwen 35B-A3B, Hy4-Flash, Inkling 2 Mini): not Qwen3.8 27B, not Gemma 4.
+# Owner decision Q27: skipped. Its row is "did not run".
+[engines.strata]
+base_url = "http://localhost:8004/v1"
+start = "strata launch   (after its installer; the API address is to verify at install)"
+version_cmd = "strata --version"
+format = "strata"
+pipecat_connector = "yes"
+
+# The unofficial port of Splash for M1/M2 Macs (github.com/paperniuk/splash, 1.8.2-m1). Its source is in the
+# branch apple7-m1-1.8.2; the release is a ready-made build. Owner decision Q23: installed for the runs only,
+# under data/engines, listening on this Mac alone, removed afterwards unless it wins:
+#   SPLASH_M1_HOME=data/engines/splash-m1 SPLASH_BIN_DIR=data/engines/bin sh uninstall-m1.sh
+# Splash serves its own list of models. Of the test models it loads only Qwen3.8 27B, the reference model.
+[engines.splash-port]
+base_url = "http://127.0.0.1:8003/v1"
+start = "data/engines/bin/splash-m1 serve --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M --language-only --max-context 16384 --served-model-name qwen3.8-27b --host 127.0.0.1 --port 8003"
+version_cmd = "data/engines/bin/splash-m1 --version"
+format = "gguf"
+pipecat_connector = "yes"
+extra_body = { chat_template_kwargs = { enable_thinking = false } }
+
+[engines.omlx-splash]
+base_url = "http://localhost:8000/v1"
+start = "oMLX 0.7.1 or later with Splash as external engine, if it accepts the port"
+version_cmd = "omlx --version"
+format = "mlx"
+pipecat_connector = "yes"
+
+# Used by the test of the "did not run" path. Nothing listens on port 9.
+[engines.unreachable-test]
+base_url = "http://127.0.0.1:9/v1"
+format = "mlx"
+
+# Model builds per format. The code does no lookup: a missing id means --model is sent to the engine as written.
+# Fill the ids in when the builds are downloaded: the 4-bit MLX build from mlx-community or lmstudio-community,
+# the Q4_K_M GGUF build from unsloth or bartowski.
+# Owner decision Q26: the engines are compared on Gemma 4 12B (Stage A). Gemma 4 E4B and E2B run on the
+# two best engines (Stage B), and Qwen3.8 27B runs once as a reference.
+[models."gemma-4-12b"]
+mlx = "lmstudio-community/gemma-4-12B-it-MLX-4bit"       # 6.3 GB
+gguf = "unsloth/gemma-4-12b-it-GGUF"                     # file gemma-4-12b-it-Q4_K_M.gguf
+ollama = "gemma4:12b"                                    # 7.7 GB
+omlx = "gemma-4-12b"
+
+[models."gemma-4-e4b"]
+mlx = "lmstudio-community/gemma-4-E4B-it-MLX-4bit"       # 6.4 GB
+gguf = "unsloth/gemma-4-E4B-it-GGUF"                     # file gemma-4-E4B-it-Q4_K_M.gguf, 4.6 GB
+ollama = "gemma4:e4b"
+omlx = "gemma-4-e4b"
+
+[models."gemma-4-e2b"]
+mlx = "lmstudio-community/gemma-4-E2B-it-MLX-4bit"       # 4.1 GB
+gguf = "unsloth/gemma-4-E2B-it-GGUF"                     # file gemma-4-E2B-it-Q4_K_M.gguf, 2.9 GB
+ollama = "gemma4:e2b"
+omlx = "gemma-4-e2b"
+
+[models."qwen3.8-27b"]
+mlx = "lmstudio-community/Qwen3.8-27B-MLX-4bit"          # 15 GB
+gguf = "unsloth/Qwen3.8-27B-GGUF"                        # file Qwen3.8-27B-UD-Q4_K_M.gguf
+ollama = "qwen3.8:27b"                                   # Q4_K_M
+omlx = "qwen3.8-27b"
+splash-port = "qwen3.8-27b"
+
+# Not a candidate: Qwen3.8-Flash-Next has 125 billion parameters. Its smallest build is 37.6 GB, above the RAM budget.

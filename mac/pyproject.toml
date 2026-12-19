@@ -1,0 +1,30 @@
+[project]
+name = "bonjour-hi"
+version = "0.1.0"
+description = "A private, bilingual voice assistant for your home, built with Pipecat."
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "hindsight-all-slim>=0.8.5",
+    "httpx>=0.29.0",
+    "mem0ai>=2.2.1",
+    "mlx-audio>=0.6.12",
+    "mlx-lm>=0.32.2",
+    "numpy>=2.5.5",
+    "openai>=3.72.0",
+    "pg0-embedded>=0.18.1",
+    "pipecat-ai[local-smart-turn,openai,runner,silero,webrtc]>=1.18",
+    "pocket-tts>=4.0.1",
+    "psutil>=7.2.2",
+    "sentence-transformers>=6.3.0",
+    "soundfile>=0.13.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

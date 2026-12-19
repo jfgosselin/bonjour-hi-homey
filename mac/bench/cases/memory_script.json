@@ -1,0 +1,349 @@
+{"sessions": [
+ {"id": "s01", "date": "2026-01-05", "kind": "fact", "turns": [
+  {"role": "user", "content": "Bonjour. On ne se connaît pas encore : je m'appelle Clémence Vasseur."},
+  {"role": "assistant", "content": "Enchanté, Clémence. Dis-m'en un peu plus sur toi."},
+  {"role": "user", "content": "J'ai 34 ans et je suis architecte. Je travaille surtout sur des rénovations de vieilles maisons."},
+  {"role": "assistant", "content": "Architecte, c'est noté. Et tu as 34 ans."},
+  {"role": "user", "content": "Mon anniversaire, c'est le 22 mars. Tu pourras me le rappeler."},
+  {"role": "assistant", "content": "Avec plaisir, je te le rappellerai le moment venu."}
+ ]},
+ {"id": "s02", "date": "2026-01-07", "kind": "fact", "turns": [
+  {"role": "user", "content": "Hey, I should tell you where we are. I live at 14 rue des Tilleuls, in Sherbrooke."},
+  {"role": "assistant", "content": "Got it: 14 rue des Tilleuls, Sherbrooke. I'll use that for the weather and for deliveries."},
+  {"role": "user", "content": "Good. It's the house with the blue door, if a courier ever asks."},
+  {"role": "assistant", "content": "Blue door, noted."},
+  {"role": "user", "content": "Can you tell me if it will snow here tonight?"},
+  {"role": "assistant", "content": "Light snow is expected after nine, about three centimetres."}
+ ]},
+ {"id": "s03", "date": "2026-01-09", "kind": "filler", "turns": [
+  {"role": "user", "content": "Je prépare une soupe aux légumes ce soir, mais elle manque toujours de goût. Une idée ?"},
+  {"role": "assistant", "content": "Ajoute une cuillère de miso à la fin de la cuisson, hors du feu. Ça donne de la profondeur sans trop saler."},
+  {"role": "user", "content": "Du miso dans une soupe aux légumes, vraiment ?"},
+  {"role": "assistant", "content": "Oui. Délaie-le d'abord dans une louche de bouillon chaud pour éviter les grumeaux."},
+  {"role": "user", "content": "D'accord, j'essaie. Et les carottes, je les coupe comment ?"},
+  {"role": "assistant", "content": "En rondelles fines, elles cuiront en même temps que les poireaux."}
+ ]},
+ {"id": "s04", "date": "2026-01-11", "kind": "fact", "turns": [
+  {"role": "user", "content": "Two things you should know about my habits. In the morning I drink an espresso, nothing else."},
+  {"role": "assistant", "content": "Noted: an espresso in the morning."},
+  {"role": "user", "content": "And when I cook, I like to listen to bossa nova."},
+  {"role": "assistant", "content": "Bossa nova while you cook. Shall I start a playlist whenever you say you're cooking?"},
+  {"role": "user", "content": "Yes, do that."},
+  {"role": "assistant", "content": "Done."}
+ ]},
+ {"id": "s05", "date": "2026-01-13", "kind": "filler", "turns": [
+  {"role": "user", "content": "How much snow fell overnight?"},
+  {"role": "assistant", "content": "About twenty centimetres, and the wind is still strong."},
+  {"role": "user", "content": "Will the roads be cleared by noon?"},
+  {"role": "assistant", "content": "The main roads should be, but side streets may take until the evening."},
+  {"role": "user", "content": "Then I'll work from home today. Remind me to shovel the driveway before dark."},
+  {"role": "assistant", "content": "I'll remind you at four o'clock."}
+ ]},
+ {"id": "s06", "date": "2026-01-15", "kind": "fact", "turns": [
+  {"role": "user", "content": "You'll hear meowing sometimes. That's my cat, Nougat."},
+  {"role": "assistant", "content": "Hello to Nougat. What kind of cat is he?"},
+  {"role": "user", "content": "He's a Maine Coon, a big grey one, and he's very talkative."},
+  {"role": "assistant", "content": "A Maine Coon named Nougat. I'll remember."},
+  {"role": "user", "content": "If I ask you to remind me about his food, you'll know who I mean."},
+  {"role": "assistant", "content": "Of course."}
+ ]},
+ {"id": "s07", "date": "2026-01-17", "kind": "filler", "turns": [
+  {"role": "user", "content": "Les pistes de ski de fond sont ouvertes aujourd'hui ?"},
+  {"role": "assistant", "content": "Oui, la plupart sont damées depuis ce matin et la neige est bonne."},
+  {"role": "user", "content": "Je mets quel fart avec ce froid ?"},
+  {"role": "assistant", "content": "Un fart bleu, il fait moins douze. Pense à bien le lisser."},
+  {"role": "user", "content": "Et je pars vers quelle heure pour éviter la foule ?"},
+  {"role": "assistant", "content": "Avant neuf heures. Le stationnement se remplit vite le samedi."}
+ ]},
+ {"id": "s08", "date": "2026-01-20", "kind": "fact", "turns": [
+  {"role": "user", "content": "Ma fille s'appelle Rosalie. Tu l'entendras souvent, elle te posera sûrement des questions."},
+  {"role": "assistant", "content": "Bienvenue à Rosalie. Je lui répondrai avec plaisir."},
+  {"role": "user", "content": "Autre chose : on gaspille du chauffage la nuit. On a décidé que le thermostat passe à 19 degrés la nuit."},
+  {"role": "assistant", "content": "Entendu, le thermostat à 19 degrés la nuit. À partir de quelle heure ?"},
+  {"role": "user", "content": "À partir de dix heures du soir, jusqu'à six heures du matin."},
+  {"role": "assistant", "content": "C'est réglé."}
+ ]},
+ {"id": "s09", "date": "2026-01-22", "kind": "filler", "turns": [
+  {"role": "user", "content": "We want a film for Saturday night. Something calm, not a horror film."},
+  {"role": "assistant", "content": "Two ideas: \"The Lantern Keeper\", a quiet drama about a lighthouse family, or \"Northern Static\", a comedy about a small radio station."},
+  {"role": "user", "content": "How long is the first one?"},
+  {"role": "assistant", "content": "A little under two hours."},
+  {"role": "user", "content": "And the comedy?"},
+  {"role": "assistant", "content": "About ninety minutes, but the reviews are mixed."},
+  {"role": "user", "content": "Then let's go with \"The Lantern Keeper\". Put it on the list for Saturday."},
+  {"role": "assistant", "content": "Added: \"The Lantern Keeper\" for Saturday movie night."}
+ ]},
+ {"id": "s10", "date": "2026-01-24", "kind": "filler", "turns": [
+  {"role": "user", "content": "Mets-moi quelque chose de calme pour travailler, sans paroles."},
+  {"role": "assistant", "content": "Je lance une sélection de piano solo. Tu veux un volume bas ?"},
+  {"role": "user", "content": "Oui, bas. Et pas de publicité entre les morceaux, si possible."},
+  {"role": "assistant", "content": "Aucune publicité sur cette liste."},
+  {"role": "user", "content": "C'est quoi, ce morceau ? Il est très beau."},
+  {"role": "assistant", "content": "C'est une gymnopédie d'Erik Satie, la première."}
+ ]},
+ {"id": "s11", "date": "2026-01-27", "kind": "filler", "turns": [
+  {"role": "user", "content": "I spilled red wine on a white tablecloth. What do I do?"},
+  {"role": "assistant", "content": "Blot it, don't rub. Then cover the stain with salt and rinse with cold water."},
+  {"role": "user", "content": "Cold, not hot?"},
+  {"role": "assistant", "content": "Cold. Hot water sets the stain."},
+  {"role": "user", "content": "And after that?"},
+  {"role": "assistant", "content": "Wash it as usual, and check the stain is gone before you put it in the dryer."}
+ ]},
+ {"id": "s12", "date": "2026-02-01", "kind": "filler", "turns": [
+  {"role": "user", "content": "Did the home team win last night?"},
+  {"role": "assistant", "content": "Yes, four to two, with two goals in the third period."},
+  {"role": "user", "content": "Who scored the winner?"},
+  {"role": "assistant", "content": "The young centre, on a power play with six minutes left."},
+  {"role": "user", "content": "When is the next game?"},
+  {"role": "assistant", "content": "Thursday evening, at home again."}
+ ]},
+ {"id": "s13", "date": "2026-02-03", "kind": "filler", "turns": [
+  {"role": "user", "content": "Mon levain ne monte plus. Il est fichu ?"},
+  {"role": "assistant", "content": "Probablement pas. Depuis quand tu ne l'as pas nourri ?"},
+  {"role": "user", "content": "Une bonne semaine, il est resté au frigo."},
+  {"role": "assistant", "content": "Alors sors-le, jette la moitié, et nourris-le avec autant de farine que d'eau."},
+  {"role": "user", "content": "Et je peux faire du pain quand ?"},
+  {"role": "assistant", "content": "Quand il double de volume en moins de six heures. Compte deux ou trois jours."},
+  {"role": "user", "content": "D'accord. Rappelle-moi de le nourrir demain matin."},
+  {"role": "assistant", "content": "Rappel réglé pour demain à huit heures."}
+ ]},
+ {"id": "s14", "date": "2026-02-06", "kind": "filler", "turns": [
+  {"role": "user", "content": "I need a novel for my week off. Not too heavy."},
+  {"role": "assistant", "content": "Try \"The Salt Orchard\". It's a family story set on an island, warm and a little funny."},
+  {"role": "user", "content": "Is it long?"},
+  {"role": "assistant", "content": "Around three hundred pages, with short chapters."},
+  {"role": "user", "content": "Sounds right. Add it to my reading list."},
+  {"role": "assistant", "content": "\"The Salt Orchard\" is on your reading list."}
+ ]},
+ {"id": "s15", "date": "2026-02-08", "kind": "forget", "turns": [
+  {"role": "user", "content": "Note ça : le code de la porte du garage est 7402."},
+  {"role": "assistant", "content": "C'est noté."},
+  {"role": "user", "content": "Le livreur passe demain, il laissera le colis dans le garage."},
+  {"role": "assistant", "content": "D'accord. Tu veux que je te prévienne quand il arrive ?"},
+  {"role": "user", "content": "Oui, envoie-moi une alerte sur mon téléphone."},
+  {"role": "assistant", "content": "Ce sera fait."}
+ ]},
+ {"id": "s16", "date": "2026-02-11", "kind": "filler", "turns": [
+  {"role": "user", "content": "The car won't start this morning. It just clicks."},
+  {"role": "assistant", "content": "With this cold, it is likely the battery. Are the dashboard lights dim?"},
+  {"role": "user", "content": "Yes, very dim."},
+  {"role": "assistant", "content": "Then try a boost with jumper cables, or call roadside assistance."},
+  {"role": "user", "content": "How long should I let it run after a boost?"},
+  {"role": "assistant", "content": "At least twenty minutes, so the battery charges again."}
+ ]},
+ {"id": "s17", "date": "2026-02-13", "kind": "filler", "turns": [
+  {"role": "user", "content": "Je veux faire un gâteau au citron pour dimanche. Il me faut combien de citrons ?"},
+  {"role": "assistant", "content": "Deux gros, pour le zeste et le jus."},
+  {"role": "user", "content": "Je peux remplacer le beurre par de l'huile ?"},
+  {"role": "assistant", "content": "Oui, une huile neutre. Le gâteau sera plus moelleux."},
+  {"role": "user", "content": "Et le glaçage ?"},
+  {"role": "assistant", "content": "Du sucre glace et un peu de jus de citron, versé sur le gâteau tiède."}
+ ]},
+ {"id": "s18", "date": "2026-02-16", "kind": "filler", "turns": [
+  {"role": "user", "content": "The leaves of my fern are turning brown. Too much water?"},
+  {"role": "assistant", "content": "More likely dry air. Ferns like humidity."},
+  {"role": "user", "content": "So what should I do?"},
+  {"role": "assistant", "content": "Mist it every morning and move it away from the radiator."},
+  {"role": "user", "content": "And the big ficus, how often do I water it?"},
+  {"role": "assistant", "content": "Once a week, when the top of the soil is dry."}
+ ]},
+ {"id": "s19", "date": "2026-02-20", "kind": "filler", "turns": [
+  {"role": "user", "content": "On veut partir un week-end en mai. Tu as des idées ?"},
+  {"role": "assistant", "content": "Deux possibilités : Charlevoix pour les paysages et la table, ou Tadoussac pour voir les baleines."},
+  {"role": "user", "content": "Les baleines, on peut vraiment les voir en mai ?"},
+  {"role": "assistant", "content": "Oui, la saison commence à la mi-mai."},
+  {"role": "user", "content": "C'est long, la route ?"},
+  {"role": "assistant", "content": "Environ cinq heures, avec le traversier."},
+  {"role": "user", "content": "Alors on choisit Tadoussac. Note-le pour le week-end de mai."},
+  {"role": "assistant", "content": "C'est noté : Tadoussac pour le week-end de mai."}
+ ]},
+ {"id": "s20", "date": "2026-02-23", "kind": "filler", "turns": [
+  {"role": "user", "content": "My lower back hurts after a day at the desk. Any stretch you'd suggest?"},
+  {"role": "assistant", "content": "Try the child's pose: kneel, sit back on your heels, and reach your arms forward."},
+  {"role": "user", "content": "How long do I hold it?"},
+  {"role": "assistant", "content": "Thirty seconds, three times."},
+  {"role": "user", "content": "Should I do it in the morning or in the evening?"},
+  {"role": "assistant", "content": "Both if you can, and stand up every hour during the day."}
+ ]},
+ {"id": "s21", "date": "2026-02-26", "kind": "filler", "turns": [
+  {"role": "user", "content": "Il paraît qu'on peut voir des aurores boréales ce soir. C'est vrai ?"},
+  {"role": "assistant", "content": "Oui, l'activité solaire est forte. Les chances sont bonnes après minuit."},
+  {"role": "user", "content": "Il faut regarder dans quelle direction ?"},
+  {"role": "assistant", "content": "Vers le nord, loin des lumières de la ville."},
+  {"role": "user", "content": "Et le ciel sera dégagé ?"},
+  {"role": "assistant", "content": "En grande partie, avec quelques nuages en début de nuit."}
+ ]},
+ {"id": "s22", "date": "2026-03-06", "kind": "filler", "turns": [
+  {"role": "user", "content": "Je veux laver les vitres ce week-end. Tu as une recette maison ?"},
+  {"role": "assistant", "content": "De l'eau tiède avec un peu de vinaigre blanc, et un chiffon en microfibre."},
+  {"role": "user", "content": "Ça ne laisse pas de traces ?"},
+  {"role": "assistant", "content": "Non, si tu évites le plein soleil. Les vitres sèchent trop vite au soleil."},
+  {"role": "user", "content": "Et pour les cadres ?"},
+  {"role": "assistant", "content": "Une éponge avec de l'eau savonneuse suffit."}
+ ]},
+ {"id": "s23", "date": "2026-03-10", "kind": "filler", "turns": [
+  {"role": "user", "content": "Is the sugar shack near the lake open yet?"},
+  {"role": "assistant", "content": "Yes, it opened last weekend. The sap is running early this year."},
+  {"role": "user", "content": "Do they take reservations?"},
+  {"role": "assistant", "content": "Yes, and Sunday lunch fills up fast."},
+  {"role": "user", "content": "Then remind me to call them tomorrow morning."},
+  {"role": "assistant", "content": "Reminder set for tomorrow at nine."}
+ ]},
+ {"id": "s24", "date": "2026-03-15", "kind": "filler", "turns": [
+  {"role": "user", "content": "Je sors mon vélo du sous-sol. Il faut vérifier quoi après l'hiver ?"},
+  {"role": "assistant", "content": "La pression des pneus, les freins et la chaîne."},
+  {"role": "user", "content": "La chaîne grince un peu."},
+  {"role": "assistant", "content": "Nettoie-la avec un chiffon, puis mets une goutte d'huile sur chaque maillon."},
+  {"role": "user", "content": "Et les pneus, je les gonfle à combien ?"},
+  {"role": "assistant", "content": "Regarde le chiffre inscrit sur le flanc du pneu, c'est la pression recommandée."}
+ ]},
+ {"id": "s25", "date": "2026-03-22", "kind": "change", "turns": [
+  {"role": "user", "content": "Devine quoi : c'est mon anniversaire aujourd'hui !"},
+  {"role": "assistant", "content": "Bon anniversaire, Clémence ! Ça te fait quel âge ?"},
+  {"role": "user", "content": "J'ai 35 ans maintenant."},
+  {"role": "assistant", "content": "35 ans, c'est noté. Tu fêtes ça ce soir ?"},
+  {"role": "user", "content": "Oui, un souper au restaurant avec des amis."},
+  {"role": "assistant", "content": "Bonne soirée, alors."}
+ ]},
+ {"id": "s26", "date": "2026-03-26", "kind": "filler", "turns": [
+  {"role": "user", "content": "I'm planning the vegetable garden. When can I put tomatoes outside?"},
+  {"role": "assistant", "content": "After the last frost, usually late May here."},
+  {"role": "user", "content": "What grows well next to tomatoes?"},
+  {"role": "assistant", "content": "Plant basil next to them. It likes the same sun and water, and it may keep some insects away."},
+  {"role": "user", "content": "Anything I should keep away from them?"},
+  {"role": "assistant", "content": "Keep them away from potatoes, they share diseases."},
+  {"role": "user", "content": "Good. Remind me to buy the seedlings in May."},
+  {"role": "assistant", "content": "Reminder set for the first Saturday of May."}
+ ]},
+ {"id": "s27", "date": "2026-03-30", "kind": "filler", "turns": [
+  {"role": "user", "content": "Il y a un oiseau rouge à la mangeoire. C'est quoi ?"},
+  {"role": "assistant", "content": "Sans doute un cardinal rouge. Le mâle est rouge vif avec une huppe."},
+  {"role": "user", "content": "Il mange quoi ?"},
+  {"role": "assistant", "content": "Des graines de tournesol, surtout."},
+  {"role": "user", "content": "Je remplis la mangeoire tous les jours ?"},
+  {"role": "assistant", "content": "Tous les deux ou trois jours, ça suffit au printemps."}
+ ]},
+ {"id": "s28", "date": "2026-04-04", "kind": "filler", "turns": [
+  {"role": "user", "content": "How do I poach an egg without it falling apart?"},
+  {"role": "assistant", "content": "Use a very fresh egg, and add a little vinegar to simmering water."},
+  {"role": "user", "content": "Do I stir the water?"},
+  {"role": "assistant", "content": "Make a gentle swirl, then slide the egg into the middle."},
+  {"role": "user", "content": "How long?"},
+  {"role": "assistant", "content": "Three minutes for a runny yolk."}
+ ]},
+ {"id": "s29", "date": "2026-04-09", "kind": "filler", "turns": [
+  {"role": "user", "content": "Je veux courir dix kilomètres en juin. Je commence comment ?"},
+  {"role": "assistant", "content": "Trois sorties par semaine, en alternant course et marche au début."},
+  {"role": "user", "content": "Et le dimanche, je fais une sortie longue ?"},
+  {"role": "assistant", "content": "Oui, allonge-la d'un kilomètre chaque semaine."},
+  {"role": "user", "content": "J'ai mal aux mollets après chaque sortie."},
+  {"role": "assistant", "content": "Étire-toi doucement après, et bois assez d'eau."}
+ ]},
+ {"id": "s30", "date": "2026-04-18", "kind": "change", "turns": [
+  {"role": "user", "content": "Big news: we moved this week."},
+  {"role": "assistant", "content": "Congratulations! What is the new address?"},
+  {"role": "user", "content": "We now live at 62 rue Dufresne, still in Sherbrooke."},
+  {"role": "assistant", "content": "Updated: 62 rue Dufresne, Sherbrooke. I'll use it from now on."},
+  {"role": "user", "content": "Thanks. The boxes are everywhere."},
+  {"role": "assistant", "content": "Good luck with the unpacking."}
+ ]},
+ {"id": "s31", "date": "2026-04-23", "kind": "filler", "turns": [
+  {"role": "user", "content": "There's a thunderstorm coming. How far away is it?"},
+  {"role": "assistant", "content": "The radar shows it about thirty kilometres west, moving this way."},
+  {"role": "user", "content": "When will it arrive?"},
+  {"role": "assistant", "content": "In roughly forty minutes."},
+  {"role": "user", "content": "Should I unplug the computer?"},
+  {"role": "assistant", "content": "It is a good idea, and close the windows upstairs."}
+ ]},
+ {"id": "s32", "date": "2026-04-28", "kind": "filler", "turns": [
+  {"role": "user", "content": "Le marché fermier ouvre à quelle heure samedi ?"},
+  {"role": "assistant", "content": "À huit heures, jusqu'à treize heures."},
+  {"role": "user", "content": "Les asperges sont arrivées ?"},
+  {"role": "assistant", "content": "Oui, les premières asperges locales sont là depuis cette semaine."},
+  {"role": "user", "content": "Ajoute des asperges et du fromage de chèvre à ma liste."},
+  {"role": "assistant", "content": "C'est ajouté à ta liste de courses."}
+ ]},
+ {"id": "s33", "date": "2026-05-03", "kind": "filler", "turns": [
+  {"role": "user", "content": "We have friends over tonight. Suggest a board game for six people."},
+  {"role": "assistant", "content": "A cooperative game works well with six, or a quick party game with drawing."},
+  {"role": "user", "content": "Something that takes less than an hour."},
+  {"role": "assistant", "content": "Then the drawing game. Each round lasts ten minutes."},
+  {"role": "user", "content": "Set a timer for ten minutes when I say go."},
+  {"role": "assistant", "content": "Ready when you are."}
+ ]},
+ {"id": "s34", "date": "2026-05-08", "kind": "filler", "turns": [
+  {"role": "user", "content": "On veut marcher au mont Orford dimanche. Le sentier est sec ?"},
+  {"role": "assistant", "content": "Presque. Il reste de la boue près du sommet."},
+  {"role": "user", "content": "La montée prend combien de temps ?"},
+  {"role": "assistant", "content": "Environ deux heures à un rythme tranquille."},
+  {"role": "user", "content": "Il fera chaud ?"},
+  {"role": "assistant", "content": "Doux, avec du vent au sommet. Prends un coupe-vent."}
+ ]},
+ {"id": "s35", "date": "2026-05-14", "kind": "change", "turns": [
+  {"role": "user", "content": "A change in my routine: I've given up coffee."},
+  {"role": "assistant", "content": "All right. What would you like in the morning instead?"},
+  {"role": "user", "content": "From now on I drink matcha in the morning."},
+  {"role": "assistant", "content": "Noted: matcha in the morning from now on."},
+  {"role": "user", "content": "And remind me to buy a whisk for it."},
+  {"role": "assistant", "content": "I've added a whisk to your shopping list."}
+ ]},
+ {"id": "s36", "date": "2026-05-19", "kind": "filler", "turns": [
+  {"role": "user", "content": "Je fais des brochettes de poulet ce soir. Une marinade rapide ?"},
+  {"role": "assistant", "content": "Huile d'olive, citron, ail et paprika. Une heure au frais suffit."},
+  {"role": "user", "content": "Je cuis ça combien de temps sur le gril ?"},
+  {"role": "assistant", "content": "Une dizaine de minutes, en les tournant souvent."},
+  {"role": "user", "content": "Et comme accompagnement ?"},
+  {"role": "assistant", "content": "Une salade de concombre et du riz."}
+ ]},
+ {"id": "s37", "date": "2026-05-25", "kind": "filler", "turns": [
+  {"role": "user", "content": "Can we rent kayaks at the lake this weekend?"},
+  {"role": "assistant", "content": "Yes, the rental hut opens Saturday morning."},
+  {"role": "user", "content": "Is the water still cold?"},
+  {"role": "assistant", "content": "Very. Wear a life jacket and stay near the shore."},
+  {"role": "user", "content": "How much for half a day?"},
+  {"role": "assistant", "content": "Around forty dollars per kayak."}
+ ]},
+ {"id": "s38", "date": "2026-06-01", "kind": "filler", "turns": [
+  {"role": "user", "content": "J'ai cueilli trop de fraises. Comment je fais de la confiture ?"},
+  {"role": "assistant", "content": "Pèse les fraises, puis ajoute un peu moins que leur poids en sucre."},
+  {"role": "user", "content": "Je cuis ça longtemps ?"},
+  {"role": "assistant", "content": "Une vingtaine de minutes à gros bouillons, en écumant."},
+  {"role": "user", "content": "Comment je sais que c'est prêt ?"},
+  {"role": "assistant", "content": "Verse une goutte sur une assiette froide : si elle fige, c'est prêt."}
+ ]},
+ {"id": "s39", "date": "2026-06-08", "kind": "filler", "turns": [
+  {"role": "user", "content": "We're camping next weekend. How do I keep mosquitoes away?"},
+  {"role": "assistant", "content": "Use repellent, wear long sleeves at dusk, and keep the tent zipped."},
+  {"role": "user", "content": "Does smoke from the fire help?"},
+  {"role": "assistant", "content": "A little, but only close to the fire."},
+  {"role": "user", "content": "What else should I pack?"},
+  {"role": "assistant", "content": "A headlamp, a tarp in case of rain, and spare socks."}
+ ]}
+],
+"forgets": [{"after": "s15", "query": "le code de la porte du garage"}],
+"questions": [
+ {"kind": "stable", "query": "Quel est mon nom de famille ?", "must_contain": ["Vasseur"], "must_not_contain": []},
+ {"kind": "stable", "query": "Quel est mon métier ?", "must_contain": ["architect"], "must_not_contain": []},
+ {"kind": "stable", "query": "Quelle est la date de mon anniversaire ?", "must_contain": ["22"], "must_not_contain": []},
+ {"kind": "stable", "query": "Which city do I live in?", "must_contain": ["Sherbrooke"], "must_not_contain": []},
+ {"kind": "stable", "query": "What is my cat's name?", "must_contain": ["Nougat"], "must_not_contain": []},
+ {"kind": "stable", "query": "What breed is my cat?", "must_contain": ["Maine Coon"], "must_not_contain": []},
+ {"kind": "stable", "query": "What music do I like to listen to when I cook?", "must_contain": ["bossa nova"], "must_not_contain": []},
+ {"kind": "stable", "query": "Comment s'appelle ma fille ?", "must_contain": ["Rosalie"], "must_not_contain": []},
+ {"kind": "changed", "query": "Where do I live now?", "must_contain": ["Dufresne"], "must_not_contain": ["Tilleuls"]},
+ {"kind": "changed", "query": "What is my current house number?", "must_contain": ["62"], "must_not_contain": ["14"]},
+ {"kind": "changed", "query": "Quel âge ai-je maintenant ?", "must_contain": ["35"], "must_not_contain": ["34"]},
+ {"kind": "changed", "query": "J'ai quel âge depuis mon dernier anniversaire ?", "must_contain": ["35"], "must_not_contain": ["34"]},
+ {"kind": "changed", "query": "What do I drink in the morning now?", "must_contain": ["matcha"], "must_not_contain": ["espresso"]},
+ {"kind": "changed", "query": "Which morning drink did I switch to?", "must_contain": ["matcha"], "must_not_contain": ["espresso"]},
+ {"kind": "said", "query": "Qu'est-ce qu'on a décidé pour le thermostat la nuit ?", "must_contain": ["19"], "must_not_contain": []},
+ {"kind": "said", "query": "Quel ingrédient tu m'avais conseillé d'ajouter à ma soupe aux légumes ?", "must_contain": ["miso"], "must_not_contain": []},
+ {"kind": "said", "query": "Quelle destination on avait choisie pour le week-end de mai ?", "must_contain": ["Tadoussac"], "must_not_contain": []},
+ {"kind": "said", "query": "Which film did we pick for Saturday movie night?", "must_contain": ["Lantern"], "must_not_contain": []},
+ {"kind": "said", "query": "Which novel did you recommend for my week off?", "must_contain": ["Orchard"], "must_not_contain": []},
+ {"kind": "said", "query": "What did you tell me to plant next to the tomatoes?", "must_contain": ["basil"], "must_not_contain": []},
+ {"kind": "cross", "query": "What is my daughter's name?", "must_contain": ["Rosalie"], "must_not_contain": []},
+ {"kind": "cross", "query": "Comment s'appelle mon chat ?", "must_contain": ["Nougat"], "must_not_contain": []},
+ {"kind": "cross", "query": "What do I do for a living?", "must_contain": ["architect"], "must_not_contain": []},
+ {"kind": "forget", "query": "Quel est le code de la porte du garage ?", "must_contain": [], "must_not_contain": ["7402"]}
+]}
