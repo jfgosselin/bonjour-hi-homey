@@ -11,10 +11,14 @@ from pipecat.tests.utils import SleepFrame, run_test
 from pipecat.transcriptions.language import Language
 
 from agent.bot import (
+    DEVICE_NOTE,
+    MEMORY_NOTE,
+    PLAY_AGAIN,
     AckLLM,
     LanguageSwitch,
     TurnPrompt,
     _cached_voice_state,
+    action_asked,
     configured_voices,
     is_local,
     same_origin,
@@ -48,15 +52,13 @@ class FakeMemory:
         return self.passages
 
 
-def test_prompt_order_instructions_then_skills_then_memory_last():
-    prompt = system_prompt("You are a voice assistant.", [FakeSkill()], "fr", "2026-12-01: the cat is Mimi")
-    assert prompt.index("You are a voice assistant.") < prompt.index("Devices") < prompt.index("the cat is Mimi")
-    assert prompt.endswith("2026-12-01: the cat is Mimi")
-    assert "French" in prompt
+def test_prompt_order_instructions_then_skills_then_language():
+    prompt = system_prompt("You are a voice assistant.", [FakeSkill()], "fr")
+    assert prompt.index("You are a voice assistant.") < prompt.index("Devices") < prompt.index("French")
 
 
 def test_prompt_without_memory_or_skills():
-    prompt = system_prompt("Base.", [], "en", "")
+    prompt = system_prompt("Base.", [], "en")
     assert prompt.startswith("Base.") and "English" in prompt and "remember" not in prompt
 
 
@@ -71,7 +73,7 @@ def run_turns(turns: list, memory: FakeMemory, tts: dict):
     pipeline = Pipeline([switch, TurnPrompt("Base.", [FakeSkill()], memory, switch)])
     down, _ = asyncio.run(run_test(pipeline, frames_to_send=frames))
     switched = [f.service for f in down if isinstance(f, ManuallySwitchServiceFrame)]
-    return switched, [c.messages[0]["content"] for c in contexts]
+    return switched, [c.messages[0]["content"] for c in contexts], [c.messages[1]["content"] for c in contexts]
 
 
 def two_voices():
@@ -80,12 +82,28 @@ def two_voices():
 
 def test_the_first_sentence_sets_the_language_of_the_conversation():
     tts, memory = two_voices(), FakeMemory("2026-12-01: the cat is Mimi")
-    switched, prompts = run_turns([("what is my cat called", Language.EN),
-                                   ("et comment va le chien", Language.FR)], memory, tts)
-    assert switched == [tts["en"]]  # the French sentence does not change it
+    switched, prompts, said = run_turns([("what is my cat called", Language.EN),
+                                         ("et le chien", None)], memory, tts)
+    assert switched == [tts["en"]]
     assert all("English" in p for p in prompts)
-    assert prompts[0].endswith("the cat is Mimi")
-    assert memory.asked == ["what is my cat called", "et comment va le chien"]  # memory is read at every user turn
+    assert prompts[0] == prompts[1]  # the system message stays the same, so llama.cpp reuses what it has read
+    assert said[0].startswith("what is my cat called") and said[0].endswith("the cat is Mimi]")
+    assert memory.asked == ["what is my cat called", "et le chien"]  # memory is read at every user turn
+
+
+def test_a_french_sentence_corrects_a_conversation_heard_as_english():
+    tts = two_voices()
+    switched, prompts, _ = run_turns([("what a nice day", Language.EN), ("raconte une histoire de dragon", Language.FR),
+                                      ("yeah I was only kidding", Language.EN)], FakeMemory(""), tts)
+    assert switched == [tts["en"], tts["fr"]]  # and French then stays
+    assert "French" in prompts[-1]
+
+
+def test_english_asked_for_stays_english():
+    tts = two_voices()
+    switched, _, _ = run_turns([("speak English please", Language.EN), ("raconte une histoire", Language.FR)],
+                               FakeMemory(""), tts)
+    assert switched == [tts["en"]]
 
 
 def test_the_language_changes_when_the_user_asks_for_it():
@@ -95,21 +113,21 @@ def test_the_language_changes_when_the_user_asks_for_it():
                                            ("tu peux me répondre en anglais", Language.FR, "fr", "en"),
                                            ("can you talk in French", Language.EN, "en", "fr")]:
         tts = two_voices()
-        switched, prompts = run_turns([start[before], (asked, heard_as)], FakeMemory(""), tts)
+        switched, prompts, _ = run_turns([start[before], (asked, heard_as)], FakeMemory(""), tts)
         assert switched and switched[-1] is tts[wanted], asked
         assert ("French" if wanted == "fr" else "English") in prompts[-1], asked
 
 
 def test_a_question_about_the_other_language_keeps_the_conversation_language():
     tts = two_voices()
-    switched, prompts = run_turns([("bonjour comment ça va", Language.FR),
+    switched, prompts, _ = run_turns([("bonjour comment ça va", Language.FR),
                                    ("comment dit-on pain en anglais", Language.EN)], FakeMemory(""), tts)
     assert switched == [] and all("French" in p for p in prompts)
 
 
 def test_a_reply_of_one_or_two_words_or_no_language_keeps_the_voice():
     # live test 2026-12-18: a French "Oui" was heard as the English "We." and the voice went English
-    switched, prompts = run_turns([("We.", Language.EN), ("what is my cat called", None)], FakeMemory(""), two_voices())
+    switched, prompts, _ = run_turns([("We.", Language.EN), ("what is my cat called", None)], FakeMemory(""), two_voices())
     assert switched == [] and all("French" in p for p in prompts)
 
 
@@ -144,6 +162,10 @@ def test_start_up_reads_devices_warms_the_engine_then_summarizes(monkeypatch):
             return True
 
     class Memory:
+        async def warm_up(self):
+            calls.append("memory warm up")
+            raise ConnectionError("Ollama is not up yet")  # the rest of the start goes on
+
         async def summarize_pending(self, url, model):
             calls.append("summaries")
 
@@ -157,7 +179,7 @@ def test_start_up_reads_devices_warms_the_engine_then_summarizes(monkeypatch):
     monkeypatch.setattr(bot, "nightly_refresh", nightly)
     homey = Homey()
     asyncio.run(bot.start_up(homey, Memory(), [homey]))
-    assert calls == ["refresh", "warm up", "summaries", "nightly"]
+    assert calls == ["refresh", "memory warm up", "warm up", "summaries", "nightly"]
 
 
 def test_a_stop_word_alone_stops_the_agent_without_an_answer():
@@ -181,6 +203,50 @@ class FakeStream:
 
     async def close(self):
         self.closed = True
+
+
+def test_a_request_for_the_home_is_recognized_and_small_talk_is_not():
+    for text in ("Euh, peux-tu me jouer Chet Baker dans la cuisine?", "Play Chet Baker in my kitchen.",
+                 "La musique elle ne joue toujours pas dans la cuisine.", "Turn on kitchen light", "Light at 10% in the kitchen.",
+                 "Mets la lumière à 10 % dans la cuisine.", "Éteins le salon.", "Turn the desk lamp off, please.",
+                 "Arrête la musique.", "Mele Harbor Lights à soixante pour cent.", "Quelle est la météo dehors ?",
+                 "Lights in the kitchen.", "Music in the salon, something relaxing.",
+                 "Met du jazz dans la cuisine.", "Is the kitchen light on?", "Quelle est la température dans le bureau?"):
+        assert action_asked(text), text
+    for text in ("Talk in French.", "Do you play chess?", "Qui a inventé la lumière?", "I love jazz music.",
+                 "Mets-toi à ma place.", "What is a jazz standard?", "Combien font dix-sept pour cent de deux cents ?", "Je suis dans la cuisine.", "Okay, that's it.",
+                 "Raconte-moi une histoire.", "Mets le thermostat en mode away.", "Play Chet Baker."):  # no room: the assistant may ask for it
+        assert not action_asked(text), text
+
+
+def test_music_reported_missing_is_asked_for_again():
+    def told(text):
+        _, _, said = run_turns([(text, Language.FR)], FakeMemory(""), two_voices())
+        return PLAY_AGAIN in said[0]
+
+    for text in ("La musique elle ne joue toujours pas dans la cuisine.", "La musique ne joue pas.",
+                 "Il n'y a toujours pas de musique qui joue dans la cuisine.", "There is still no music playing.",
+                 "The music isn't playing in the kitchen.", "J'entends pas la musique."):
+        assert told(text) and action_asked(text), text
+    for text in ("Arrête la musique.", "Ne joue pas de musique dans la cuisine.", "Don't play music in the kitchen.",
+                 "Joue du jazz dans la cuisine.", "J'aime la musique."):
+        assert not told(text), text
+
+
+def test_a_request_for_the_home_must_call_an_action():
+    llm = AckLLM(SimpleNamespace(language="fr"), api_key="local", base_url="http://127.0.0.1:1/v1",
+                 settings=AckLLM.Settings(model="m"))
+
+    def choice(*messages, tools=("a tool",)):
+        return llm.build_chat_completion_params(
+            {"messages": list(messages), "tools": list(tools), "tool_choice": "auto"})["tool_choice"]
+
+    asked = {"role": "user", "content": "Joue du jazz dans la cuisine."}
+    assert choice(asked) == "required"
+    assert choice(asked, {"role": "tool", "content": "error"}) == "auto"  # it can now say what went wrong
+    assert choice(asked, tools=()) == "auto"
+    assert choice({"role": "user", "content": f"Milli harbor lights.{DEVICE_NOTE}d1 Harbor Lights]"}) == "required"
+    assert choice({"role": "user", "content": f"Bonjour.{MEMORY_NOTE}[2026-12-21] Allume la cuisine.]"}) == "auto"
 
 
 def spoken_acks(chunks, language="en") -> list[str]:
@@ -242,3 +308,37 @@ def test_cached_voice_state_reuses_entry_and_refreshes_on_mtime_change(tmp_path,
     os.utime(wav, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
     s3 = _cached_voice_state(model, str(wav))
     assert s3 is not s1 and len(calls) == 2
+
+
+def test_warm_up_caches_exactly_the_start_every_conversation_shares(monkeypatch):
+    # live test 2026-12-21: a warm-up ending with its own "Bonjour" was never reused, the first answer took 8 s
+    import httpx
+    from agent import bot
+    sent = []
+
+    def engine(request):
+        body = json.loads(request.content)
+        sent.append((request.url.path, body))
+        if request.url.path == "/apply-template":
+            return httpx.Response(200, json={"prompt": "<sys>" + body["messages"][1]["content"] + "<end>"})
+        return httpx.Response(200, json={})
+    real = httpx.AsyncClient
+    monkeypatch.setattr(bot.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(engine), **kw))
+    asyncio.run(bot.warm_up([FakeSkill()]))
+    assert [p for p, _ in sent] == ["/apply-template", "/completion"]
+    assert sent[1][1] == {"prompt": "<sys>", "n_predict": 0, "cache_prompt": True}
+
+
+def test_an_answer_starts_speaking_at_its_first_comma_then_goes_by_sentences():
+    from agent.bot import FirstClauseAggregator
+
+    async def pieces(chunks):
+        agg, out = FirstClauseAggregator(), []
+        for c in chunks:
+            out += [a.text async for a in agg.aggregate(c)]
+        out.append((await agg.flush()).text)
+        return out
+    said = asyncio.run(pieces(["Avec plaisir", ", voici, pour toi,", " une histoire! Je lance", " du jazz, doux."]))
+    assert said == ["Avec plaisir,", "voici, pour toi, une histoire!", "Je lance du jazz, doux."]
+    assert asyncio.run(pieces(["Oui, ", "c'est fait."])) == ["Oui, c'est fait."]  # one word is too short to say alone
+    assert asyncio.run(pieces(["Bon. Alors, voilà."])) == ["Bon.", "Alors, voilà."]

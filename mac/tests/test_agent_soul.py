@@ -70,15 +70,11 @@ def test_clean_spoken_handles_pauses_stage_directions_and_bold():
     assert clean_spoken("...No.") == ("...No.", False)
 
 
-def test_system_prompt_places_soul_before_recalled_memory_and_reinforces_on_demand():
+def test_system_prompt_places_soul_after_instructions():
     soul = parse_soul(SAMPLE_SOUL)
-    early = system_prompt("Base.", [], "en", "2026-12-01: dog is Max", soul=soul, reinforce=False)
-    assert early.index("Base.") < early.index("You are Nova.") < early.index("dog is Max")
-    assert early.endswith("dog is Max")
-    assert "Short sentences." not in early
-
-    late = system_prompt("Base.", [], "en", "2026-12-01: dog is Max", soul=soul, reinforce=True)
-    assert late.index("You are Nova.") < late.index("Short sentences.") < late.index("dog is Max")
+    prompt = system_prompt("Base.", [], "en", soul=soul)
+    assert prompt.index("Base.") < prompt.index("You are Nova.")
+    assert "Short sentences." not in prompt  # the reminder goes with the user's words, late in the conversation
 
 
 def test_turn_prompt_applies_soul_to_english_only_and_reinforces_at_ten_messages(tmp_path):
@@ -102,7 +98,10 @@ def test_turn_prompt_applies_soul_to_english_only_and_reinforces_at_ten_messages
         history += [{"role": "user", "content": f"u{i}"}, {"role": "assistant", "content": f"a{i}"}]
     long_ctx = LLMContext(history)
     asyncio.run(run_test(TurnPrompt("Base.", [], None, switch, souls=souls), frames_to_send=[LLMContextFrame(long_ctx)]))
-    assert "Short sentences." in long_ctx.messages[0]["content"]
+    assert "Short sentences." not in long_ctx.messages[0]["content"]  # the system message never changes
+    assert long_ctx.messages[-2]["content"].startswith("u4") and "Short sentences." in long_ctx.messages[-2]["content"]
+    asyncio.run(run_test(TurnPrompt("Base.", [], None, switch, souls=souls), frames_to_send=[LLMContextFrame(long_ctx)]))
+    assert sum("Short sentences." in str(m["content"]) for m in long_ctx.messages) == 1  # once
 
 
 def test_ack_llm_uses_soul_ack_in_english_and_keeps_french_default(tmp_path):

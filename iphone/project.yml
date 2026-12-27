@@ -35,6 +35,7 @@ targets:
       path: VoiceAgent/Info.plist
       properties:
         CFBundleDisplayName: Voice Agent
+        CFBundleVersion: "2"  # raise it with each install that changes the icon: iOS keeps the old one otherwise
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: The agent listens to what you say.
@@ -60,6 +61,7 @@ targets:
       path: VoiceAgentWatch/Info.plist
       properties:
         CFBundleDisplayName: Voice Agent
+        CFBundleVersion: "2"  # raise it with each install that changes the icon: iOS keeps the old one otherwise
         WKApplication: true
         WKCompanionAppBundleIdentifier: $(APP_BUNDLE_ID)
         NSMicrophoneUsageDescription: The agent listens to what you say.

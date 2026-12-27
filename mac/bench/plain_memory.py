@@ -8,7 +8,9 @@ import numpy as np
 
 
 def ollama_embed(texts: list[str], model: str = "nomic-embed-text") -> np.ndarray:
-    r = httpx.post("http://localhost:11434/api/embed", json={"model": model, "input": texts}, timeout=120)
+    # keep_alive: Ollama unloads a model after 5 idle minutes, and loading it again froze the agent for 7 s at the
+    # next question (measured 2026-12-26)
+    r = httpx.post("http://localhost:11434/api/embed", json={"model": model, "input": texts, "keep_alive": -1}, timeout=120)
     r.raise_for_status()
     return np.array(r.json()["embeddings"], dtype=np.float32)
 

@@ -14,6 +14,7 @@ from pipecat.frames.frames import (
 )
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 from pipecat.turns.user_start import MinWordsUserTurnStartStrategy
+from pipecat.utils.text.word_count import count_spoken_words
 
 STOP_WORDS = {"stop", "arrête", "arrete", "attends", "wait"}
 
@@ -23,10 +24,30 @@ def has_stop_word(text: str) -> bool:
 
 
 class StopWordsOrMinWords(MinWordsUserTurnStartStrategy):
+    """An answer being prepared is protected like one being spoken: one "Yeah", or a word from someone else in the
+    room, cancelled it before it was heard (kiosk, 2026-12-24: 8 answers of 8)."""
+
+    prepare_s = 4.0  # an answer that never comes, such as after "stop", must not block the next short words for long
+    _answer_due = 0.0
+
+    async def handle_user_turn_started(self):
+        await super().handle_user_turn_started()
+        self._answer_due = 0.0
+
+    async def handle_user_turn_stopped(self):
+        await super().handle_user_turn_stopped()
+        self._answer_due = time.monotonic() + self.prepare_s
+
     async def process_frame(self, frame: Frame):
-        if isinstance(frame, (TranscriptionFrame, InterimTranscriptionFrame)) and has_stop_word(frame.text):
-            await self.report_user_turn_started()
-            return
+        if isinstance(frame, (TranscriptionFrame, InterimTranscriptionFrame)):
+            if has_stop_word(frame.text):
+                await self.report_user_turn_started()
+                return
+            if time.monotonic() < self._answer_due and count_spoken_words(frame.text) < self._min_words:
+                await self.trigger_reset_aggregation()
+                return
+        elif isinstance(frame, BotStoppedSpeakingFrame):
+            self._answer_due = 0.0
         return await super().process_frame(frame)
 
 

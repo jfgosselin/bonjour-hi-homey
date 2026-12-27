@@ -46,6 +46,26 @@ def test_one_word_starts_a_turn_when_the_agent_is_silent():
     assert starts_turn("ok", bot_speaking=False)
 
 
+def test_a_stray_word_does_not_cancel_an_answer_being_prepared():
+    async def starts(text, after_s=0.0):
+        started = []
+        rule = StopWordsOrMinWords(min_words=3)
+
+        async def on_started(_strategy, _params):
+            started.append(True)
+
+        rule.add_event_handler("on_user_turn_started", on_started)
+        await rule.handle_user_turn_stopped()
+        rule._answer_due -= after_s
+        await rule.process_frame(InterimTranscriptionFrame(text, "", ""))
+        return bool(started)
+
+    assert not asyncio.run(starts("Yeah."))
+    assert asyncio.run(starts("Stop."))
+    assert asyncio.run(starts("no, the living room"))
+    assert asyncio.run(starts("Yeah.", after_s=5))  # no answer came: the agent listens as usual
+
+
 def test_the_agents_own_voice_heard_back_is_not_the_user():
     # live session 2026-12-18: the phone heard the agent and these became user turns
     from agent.turns import Echo

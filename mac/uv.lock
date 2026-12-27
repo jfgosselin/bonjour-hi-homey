@@ -205,6 +205,15 @@ wheels = [
 ]
 
 [[package]]
+name = "appdirs"
+version = "1.4.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d7/d8/05696357e0311f5b5c316d7b95f46c669dd9c15aaeecbb48c7d0aeb88c40/appdirs-1.4.4.tar.gz", hash = "sha256:7d5d0167b2b1ba821647616af46a749d1c653740dd0d2415100fe26e27afdf41", size = 13470, upload-time = "2020-05-11T07:59:51.037Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/00/2344469e2084fb287c2e0b57b72910309874c3245463acd6cf5e3db69324/appdirs-1.4.4-py2.py3-none-any.whl", hash = "sha256:a841dacd6b99318a741b166adb07e19ee71a274450e68237b4650ca1055ab128", size = 9566, upload-time = "2020-05-11T07:59:49.499Z" },
+]
+
+[[package]]
 name = "asgiref"
 version = "3.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -308,6 +317,7 @@ dependencies = [
     { name = "pocket-tts" },
     { name = "psutil" },
     { name = "sentence-transformers" },
+    { name = "soco" },
     { name = "soundfile" },
 ]
 
@@ -330,6 +340,7 @@ requires-dist = [
     { name = "pocket-tts", specifier = ">=4.0.1" },
     { name = "psutil", specifier = ">=7.2.2" },
     { name = "sentence-transformers", specifier = ">=6.3.0" },
+    { name = "soco", specifier = ">=0.33.0" },
     { name = "soundfile", specifier = ">=0.13.1" },
 ]
 
@@ -3823,6 +3834,22 @@ wheels = [
 ]
 
 [[package]]
+name = "soco"
+version = "0.33.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "appdirs" },
+    { name = "ifaddr" },
+    { name = "lxml" },
+    { name = "requests" },
+    { name = "xmltodict" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/35/45/c8ece2dab4c4c779be60a91579dc0da0b7b389b6a424a1e0c48549672e01/soco-0.33.0.tar.gz", hash = "sha256:3eafb411bfeba0390b6b4d26cd4ef450d4aac44ec51152f8b122abb70d8b7a94", size = 789835, upload-time = "2026-12-11T08:42:36.719Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/b9/69fc7f7e6b249ccf4b911a10ae822903122ff4dc0088bad2bcdc75683561/soco-0.33.0-py3-none-any.whl", hash = "sha256:42516c9131c257427041012b3c831874fa4b23e9e1f84c9ee6d1b70c1171081d", size = 180882, upload-time = "2026-12-11T08:42:34.788Z" },
+]
+
+[[package]]
 name = "sounddevice"
 version = "0.5.6"
 source = { registry = "https://pypi.org/simple" }
@@ -4380,6 +4407,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/af/4b/252b80b5a382c0539a7083c44e18475db9e4cd116b7b46e0735529c63909/xlsxwriter-3.3.6.tar.gz", hash = "sha256:eca2c42e07de1b00a7c32154661c7b52b198cb0efa37774e3d2c4b5d79125593", size = 242274, upload-time = "2026-12-13T12:58:03.926Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/37/50/eb5f73b3291f1ef6a66b670e2f2dc3f091e419585ba3c0be7520c9ee50fc/xlsxwriter-3.3.6-py3-none-any.whl", hash = "sha256:685797489e0a88470efa96c433ff463e0991edd136ca85f99811f549947efe0b", size = 194556, upload-time = "2026-12-13T12:58:02.639Z" },
+]
+
+[[package]]
+name = "xmltodict"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/61/b6c2324063fb38759ba39902b4e534ed56aae81f19adc5a8c2cfe41dac86/xmltodict-1.1.1.tar.gz", hash = "sha256:3a039b00d42d599c1d558cfde30e53b803f3cb4328631b56cd2b154f86998445", size = 34043, upload-time = "2026-12-08T23:48:49.678Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/9d/7ebe9cb05267a65a8217f724aea0e50071a084402e6e0f76f51434d94c2e/xmltodict-1.1.1-py3-none-any.whl", hash = "sha256:6bf5d7f787c3faa3d6925421162bc403bc8bc8294a915cbf710b23f3b7beed96", size = 14959, upload-time = "2026-12-08T23:48:48.533Z" },
 ]
 
 [[package]]

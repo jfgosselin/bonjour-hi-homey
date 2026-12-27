@@ -5,10 +5,12 @@ call screen covers the app, so the sphere can't be seen (Apple TN3135; tried on 
 HTTP is allowed at any time, so the conversation runs on it, as live as on the phone: the watch posts its
 microphone ten times a second, and the agent's voice comes back on one streamed response that lasts the whole
 conversation. Turns and interruptions are the pipeline's, as on the phone; the watch cancels its own echo.
-One conversation at a time; it ends when the watch says so or stops sending.
+One conversation at a time; it ends when the watch says so or stops sending. Only the watch that started it can
+use it: /watch/start gives an id that the other requests must carry, in the X-Watch-Session header.
 """
 import asyncio
 import logging
+import secrets
 import time
 
 import numpy as np
@@ -26,6 +28,7 @@ from pipecat.transports.base_transport import BaseTransport, TransportParams
 RATE = 16000  # 16-bit mono PCM, both ways
 FRAME = RATE * 2 // 50  # 20 ms of audio, as WebRTC delivers it
 IDLE = 10  # seconds without microphone audio before the conversation ends: the watch went away
+MAX_BODY = 1_000_000  # bytes, about 30 s of microphone audio: more than a Wi-Fi stall can hold back
 KEEPALIVE = 2  # seconds of quiet after which the stream sends 20 ms of silence, so the connection stays open
 TARGET = 0.1  # -20 dBFS: where the gain puts the loudest speech
 MAX_GAIN = 10.0  # +20 dB at most: the watch's microphone is far quieter than the phone's, too quiet to be heard
@@ -132,11 +135,14 @@ def add_routes(app: FastAPI, run: Callable[[WatchTransport], Awaitable[None]], i
     """POST /watch/start opens a conversation and GET /watch/stream carries the agent's voice for all of it;
     POST /watch/audio takes the microphone; POST /watch/stop ends it. `run` runs the pipeline on the transport."""
     logging.getLogger("uvicorn.access").addFilter(lambda r: "/watch/audio" not in r.getMessage())  # 10 a second
-    current: list = [None, None]  # the transport and the task running its pipeline
+    current: list = [None, None, ""]  # the transport, the task running its pipeline, and the conversation's id
     tasks: set[asyncio.Task] = set()
 
-    def live() -> WatchTransport | None:
-        watch, task = current
+    def live(request: Request | None = None) -> WatchTransport | None:
+        """The conversation going on; with a request, only if the request carries its id."""
+        watch, task, session = current
+        if request and not secrets.compare_digest(request.headers.get("X-Watch-Session", ""), session):
+            return None
         return watch if watch and not task.done() else None
 
     async def expire(watch: WatchTransport, task: asyncio.Task):
@@ -152,30 +158,35 @@ def add_routes(app: FastAPI, run: Callable[[WatchTransport], Awaitable[None]], i
             await old.end()
         watch = WatchTransport()
         task = asyncio.create_task(run(watch))
-        current[:] = watch, task
+        current[:] = watch, task, secrets.token_urlsafe(16)
         for t in (task, asyncio.create_task(expire(watch, task))):  # held, or the loop may drop them
             tasks.add(t)
             t.add_done_callback(tasks.discard)
         await asyncio.wait_for(watch.ready.wait(), 30)
-        return Response(status_code=204)
+        return Response(current[2], media_type="text/plain")
 
     @app.post("/watch/audio")
     async def audio(request: Request):
-        if not (watch := live()):
+        if not (watch := live(request)):
             return Response(status_code=410)  # the conversation has ended: the watch stops
+        body = bytearray()
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_BODY:
+                return Response(status_code=413)
         watch.heard = time.monotonic()
-        await watch.input().feed(await request.body())
+        await watch.input().feed(bytes(body))
         return Response(status_code=204)
 
     @app.post("/watch/stop")
-    async def stop():
-        if watch := live():
+    async def stop(request: Request):
+        if watch := live(request):
             await watch.end()
         return Response(status_code=204)
 
     @app.get("/watch/stream")
-    async def stream():
-        if not (watch := live()):
+    async def stream(request: Request):
+        if not (watch := live(request)):
             return Response(status_code=410)
         task = current[1]
 

@@ -1,19 +1,23 @@
-"""The Homey skill (spec 8.5): device list in the instructions, read one device, set one value.
+"""The Homey skill (spec 8.5): device list in the instructions, read one device, set one value, set a room's lights.
 
 The cache holds bench.homey.slim devices with a short id (d1, d2, ...) and their Homey id. Short ids stay
 the same across refreshes, so a list already in a conversation's instructions still points at the right device.
 Manual refresh: uv run --env-file .env python -m agent.homey_skill refresh
 """
 import asyncio
+import difflib
 import json
 import os
+import re
 import sys
+import unicodedata
 from datetime import datetime, time, timedelta
 from pathlib import Path
 
 import httpx
 from loguru import logger
 from pipecat.adapters.llm.schemas.function_schema import FunctionSchema
+from pipecat.frames.frames import FunctionCallResultProperties
 
 from bench.homey import ACTIONS, SETTABLE, Homey, _from_text, device_list, slim
 
@@ -21,6 +25,14 @@ ALLOWED_CLASSES = {"light", "socket", "thermostat", "heater", "blinds", "curtain
 FROM_0_TO_1 = {"dim", "windowcoverings_set", "volume_set", "light_temperature", "light_hue", "light_saturation"}
 REFRESH_AT = time(3, 30)
 TEMPERATURE = (5, 30)  # a misheard number must not heat the house to 40 degrees; NaN fails both comparisons
+LIGHT_NAME = re.compile(r"light|ligth|lamp|lumiere|eclairage", re.IGNORECASE)  # on plain names: see _plain
+SMALL_WORDS = {"de", "la", "le", "les", "du", "d", "l", "et", "the", "and", "of", "a", "to"}
+# French room names for the English zones; a zone not listed here is matched by its sound (difflib)
+ZONE_WORDS = {"cuisine": "kitchen", "salon": "living room", "bureau": "office", "chambre": "master bedroom",
+              "chambre des maitres": "master bedroom", "entree": "entrance", "couloir": "hallway", "corridor": "hallway",
+              "salle a manger": "dining room", "dining room": "dining room", "jardin": "garden", "cinema": "cinema",
+              "buanderie": "laundry room", "garde-manger": "pantry", "salle de bain": "bathroom",
+              "entree arriere": "back entrance", "garage": "garage", "studio": "studio"}
 
 
 def seconds_until(at: time, now: datetime) -> float:
@@ -33,6 +45,11 @@ def seconds_until(at: time, now: datetime) -> float:
 def _shape(devices: list[dict]) -> list[tuple]:
     """What the list is made of; current values are left out, they are read live."""
     return [(d["id"], d.get("homey_id"), d["name"], d["zone"], d["class"], list(d["capabilities"])) for d in devices]
+
+
+def _plain(text: str) -> str:
+    """Lower case, no accents: "Lumière" and "lumiere" are the same word."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c)).strip()
 
 
 class HomeySkill:
@@ -59,19 +76,100 @@ class HomeySkill:
             "pink 0.9) with light_saturation 1; white is light_saturation 0.")
 
     def tools(self) -> list[FunctionSchema]:
+        self._load()
+        zones = sorted({d["zone"] for d in self.devices if self._lights(d["zone"])})
         return [FunctionSchema(a["function"]["name"], a["function"]["description"],
                                a["function"]["parameters"]["properties"], a["function"]["parameters"]["required"])
-                for a in ACTIONS]
+                for a in ACTIONS] + [FunctionSchema(
+            "set_lights", "Switch on, switch off or dim every light of one room at once. Use it for any request about "
+            "a room's lights, such as 'turn on the kitchen light' or 'lumière à 10 % dans la cuisine'.",
+            {"zone": {"type": "string", "enum": zones, "description": "The room, as named in the device list"},
+             "on": {"type": "boolean", "description": "false to switch the lights off"},
+             "brightness": {"type": "integer", "minimum": 1, "maximum": 100,
+                            "description": "Percent, only when the user gives one"}},
+            ["zone", "on"])]
 
     def register(self, llm) -> None:
-        for name, run in (("get_device", self.get_device), ("set_capability", self.set_capability)):
+        for name, run in (("get_device", self.get_device), ("set_capability", self.set_capability),
+                          ("set_lights", self.set_lights)):
             llm.register_function(name, self._handler(run))
 
     @staticmethod
     def _handler(run):
         async def handler(params) -> None:
-            await params.result_callback(await run(dict(params.arguments)))
+            result = await run(dict(params.arguments))
+            # A change that worked needs no second model call: the ack was spoken when the call started.
+            # shortcut: a read asked in the same answer as a change can be left unanswered if the change ends last;
+            # check has_pending_siblings in Pipecat if users mix the two.
+            done = result.get("ok") is True
+            await params.result_callback(result, properties=FunctionCallResultProperties(run_llm=False) if done else None)
         return handler
+
+    def _lights(self, zone: str) -> list[dict]:
+        return [d for d in self.devices if d["zone"] == zone and "homey_id" in d and "onoff" in d["capabilities"]
+                and d["class"] in ALLOWED_CLASSES and (d["class"] == "light" or LIGHT_NAME.search(_plain(d["name"])))]
+
+    def _zone(self, name) -> str | None:
+        zones = {_plain(d["zone"]): d["zone"] for d in self.devices}
+        said = _plain(name) if isinstance(name, str) else ""
+        said = ZONE_WORDS.get(said, said)
+        close = difflib.get_close_matches(said, zones, n=1, cutoff=0.6)
+        return zones.get(said) or (zones[close[0]] if close else None)
+
+    async def set_lights(self, args: dict) -> dict:
+        self._load()
+        zone, on, brightness = self._zone(args.get("zone")), args.get("on"), args.get("brightness")
+        if isinstance(on, str):
+            on = _from_text(on)
+        if zone is None or not self._lights(zone):
+            return {"error": f"no lights in zone {args.get('zone')!r}; zones with lights: "
+                             f"{sorted({d['zone'] for d in self.devices if self._lights(d['zone'])})}"}
+        if not isinstance(on, bool):
+            return {"error": "on takes true or false"}
+        if brightness is not None and (isinstance(brightness, bool) or not isinstance(brightness, (int, float))
+                                       or not 1 <= brightness <= 100):
+            return {"error": "brightness takes a percent from 1 to 100"}
+
+        async def one(device) -> dict | None:
+            _, error = await self._ask(self.homey.set, device["homey_id"], "onoff", on)
+            if not error and on and brightness is not None and "dim" in device["capabilities"]:
+                _, error = await self._ask(self.homey.set, device["homey_id"], "dim", brightness / 100)
+            return error
+
+        lights = self._lights(zone)
+        errors = await asyncio.gather(*(one(d) for d in lights))
+        failed = [d["name"] for d, e in zip(lights, errors) if e]
+        if failed:
+            return {"error": f"these lights did not change: {failed}"}
+        return {"ok": True, "zone": zone, "lights": [d["name"] for d in lights]}
+
+    def sounds_like(self, heard: str) -> list[dict]:
+        """The lights whose names sound like the user's words, such as "pentant lights" for "Pendant Lights"."""
+        self._load()
+        if not LIGHT_NAME.search(_plain(heard)):
+            return []
+
+        def bare(text: str) -> list[str]:  # "Éclairage du piano" -> piano
+            return [w for w in re.findall(r"[a-z0-9]+", _plain(text)) if not LIGHT_NAME.match(w) and w not in SMALL_WORDS]
+
+        words = bare(heard)
+
+        def closeness(name: str, first_letter: bool = False) -> float:
+            size = len(name.split())
+            spoken = (" ".join(words[i:i + size]) for i in range(len(words) - size + 1))
+            return max((difflib.SequenceMatcher(None, name, s).ratio() for s in spoken
+                        if not first_letter or s[0] == name[0]), default=0)
+
+        names = {}
+        for d in (d for zone in {d["zone"] for d in self.devices} for d in self._lights(zone)):
+            name, zone = " ".join(bare(d["name"])), _plain(d["zone"])
+            if len(name) >= 4 and not (name in zone and closeness(zone) >= 0.8):  # "the kitchen lights": the room
+                names[d["id"]] = (name, d)
+        rooms = {_plain(d["zone"]) for d in self.devices} | set(ZONE_WORDS)
+        close = [d for name, d in names.values() if closeness(name) >= 0.8]
+        if not close and not any(closeness(room) >= 0.8 for room in rooms):
+            close = [d for name, d in names.values() if closeness(name, first_letter=True) >= 0.7]
+        return close[:3]
 
     def _find(self, device_id) -> dict | None:
         self._load()
@@ -103,6 +201,8 @@ class HomeySkill:
 
     async def set_capability(self, args: dict) -> dict:
         device, capability, value = self._find(args.get("device_id")), args.get("capability"), args.get("value")
+        if capability in ("on", "off"):  # the model sometimes names the state
+            capability, value = "onoff", capability == "on"
         if device is None:
             return {"error": f"unknown device_id {args.get('device_id')!r}; use an id from the device list"}
         if device["class"] not in ALLOWED_CLASSES:

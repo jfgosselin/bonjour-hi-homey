@@ -4,6 +4,7 @@ Layout under the root: transcripts/<id>.json, one file per conversation, and mem
 plus a progress table (indexed: has a row; summarized: 1). Call every method from one thread: the
 SQLite connection is not shared across threads.
 """
+import asyncio
 import json
 import os
 import uuid
@@ -36,7 +37,7 @@ def _text(content) -> str:
 
 
 class LongTermMemory:
-    def __init__(self, root: Path = Path("data/memory/agent"), embed_model: str = "bge-m3", k: int = 10):
+    def __init__(self, root: Path = Path("data/memory/agent"), embed_model: str = "bge-m3", k: int = 5):
         self.transcripts = Path(root) / "transcripts"
         self.transcripts.mkdir(parents=True, exist_ok=True)
         self.store = PlainMemory(Path(root) / "memory.db", lambda texts: ollama_embed(texts, embed_model))
@@ -134,8 +135,15 @@ class LongTermMemory:
         q = np.asarray(self.store.embed([text])[0], dtype=np.float32)
         return sorted(zip(self._cosine(matrix, q), rows), key=lambda x: -x[0])
 
+    async def warm_up(self) -> None:
+        """The embedding model is loaded now, not while the first question waits for it."""
+        await asyncio.to_thread(self.store.embed, ["bonjour"])
+
     def recall(self, text: str) -> str:
-        nearest = sorted((row for _, row in self._scored(text)[:self.k]), key=lambda r: r[3], reverse=True)
+        """The user's own words and the summaries, never the assistant's: its old answers ("which lights?") taught
+        the model to ask again (live test 2026-12-21), and cost the engine 250 tokens per turn."""
+        said = [row for _, row in self._scored(text) if row[2] != "assistant"]
+        nearest = sorted(said[:self.k], key=lambda r: r[3], reverse=True)
         return "\n".join(f"[{date}] {content}" for _, _, _, date, content, _ in nearest)
 
     def forget(self, query: str) -> set[str]:

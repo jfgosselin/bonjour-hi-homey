@@ -74,8 +74,8 @@ def test_recall_keeps_only_spoken_turns_and_k_passages(tmp_path):
     assert m.recall("chat") == ""
     m.save_conversation(CAT + [{"role": "user", "content": "pizza"}], datetime(2026, 1, 5))
     recalled = m.recall("chat nougat")
-    assert recalled.splitlines() == ["[2026-01-05 00:00] Mon chat s'appelle Nougat.",
-                                     "[2026-01-05 00:00] Nougat, c'est noté."]
+    assert recalled.splitlines() == ["[2026-01-05 00:00] Mon chat s'appelle Nougat.", "[2026-01-05 00:00] pizza"]
+    assert "c'est noté" not in recalled  # the assistant's own answers are not recalled
 
 
 def test_transcript_is_on_disk_before_any_summary(tmp_path):

@@ -29,6 +29,7 @@ final class Agent {
     @ObservationIgnored private var odd: UInt8?  // half a sample, when a network chunk splits one
     @ObservationIgnored private var stream: VoiceStream?
     @ObservationIgnored private var base: URL?
+    @ObservationIgnored private var sessionID = ""  // from watch/start; the Mac takes the other requests only with it
     @ObservationIgnored private var awake: WKExtendedRuntimeSession?
     @ObservationIgnored private var volumeWatch: NSKeyValueObservation?
 
@@ -69,9 +70,10 @@ final class Agent {
             player.play()
             var request = URLRequest(url: base.appending(path: "watch/start"))
             request.httpMethod = "POST"
-            _ = try await URLSession.shared.data(for: request)
+            let (session, _) = try await URLSession.shared.data(for: request)
             guard id == conversation else { return }
-            stream = VoiceStream(url: base.appending(path: "watch/stream"),
+            sessionID = String(decoding: session, as: UTF8.self)
+            stream = VoiceStream(request: macRequest(base, "watch/stream"),
                                  onData: { data in DispatchQueue.main.async { if id == self.conversation { self.play(data) } } },
                                  onEnd: { error in DispatchQueue.main.async { if id == self.conversation { self.ended(error) } } })
             pending.removeAll()
@@ -79,7 +81,7 @@ final class Agent {
             while id == conversation {  // the microphone goes out ten times a second
                 try await Task.sleep(for: .milliseconds(100))
                 guard !pending.isEmpty, id == conversation else { continue }
-                var request = URLRequest(url: base.appending(path: "watch/audio"))
+                var request = macRequest(base, "watch/audio")
                 request.httpMethod = "POST"
                 let chunk = pending
                 pending.removeAll()
@@ -133,6 +135,12 @@ final class Agent {
         player.scheduleBuffer(buffer)
     }
 
+    private func macRequest(_ base: URL, _ path: String) -> URLRequest {
+        var request = URLRequest(url: base.appending(path: path))
+        request.setValue(sessionID, forHTTPHeaderField: "X-Watch-Session")
+        return request
+    }
+
     private func ended(_ error: Error?) {
         if let error, (error as? URLError)?.code != .cancelled { self.error = error.localizedDescription }
         end(tellMac: true)
@@ -141,7 +149,7 @@ final class Agent {
     private func end(tellMac: Bool) {
         conversation += 1
         if tellMac, let base {
-            var request = URLRequest(url: base.appending(path: "watch/stop"))
+            var request = macRequest(base, "watch/stop")
             request.httpMethod = "POST"
             URLSession.shared.dataTask(with: request).resume()
         }
@@ -182,7 +190,7 @@ private final class VoiceStream: NSObject, URLSessionDataDelegate {
     private let onEnd: (Error?) -> Void
     private var session: URLSession?
 
-    init(url: URL, onData: @escaping (Data) -> Void, onEnd: @escaping (Error?) -> Void) {
+    init(request: URLRequest, onData: @escaping (Data) -> Void, onEnd: @escaping (Error?) -> Void) {
         self.onData = onData
         self.onEnd = onEnd
         super.init()
@@ -191,7 +199,7 @@ private final class VoiceStream: NSObject, URLSessionDataDelegate {
         configuration.timeoutIntervalForResource = 24 * 3600
         let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
         self.session = session
-        session.dataTask(with: url).resume()
+        session.dataTask(with: request).resume()
     }
 
     func cancel() { session?.invalidateAndCancel() }

@@ -1,6 +1,7 @@
+import httpx
 import numpy as np
 
-from bench.plain_memory import PlainMemory
+from bench.plain_memory import PlainMemory, ollama_embed
 
 WORDS = ["montréal", "adresse", "pizza", "rue", "québec"]
 
@@ -34,3 +35,15 @@ def test_persists_forget_and_reset(tmp_path):
     m.add_conversation("s2", "2026-01-06", [{"role": "user", "content": "rue Laurier"}])
     m.reset()
     assert m.recall("rue") == ""
+
+
+def test_the_embedding_model_stays_loaded_between_questions(monkeypatch):
+    sent = {}
+
+    def post(url, json, timeout):
+        sent.update(json)
+        return httpx.Response(200, json={"embeddings": [[1.0]]}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    ollama_embed(["x"], "bge-m3")
+    assert sent["keep_alive"] == -1

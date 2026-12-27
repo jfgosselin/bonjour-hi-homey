@@ -20,12 +20,16 @@ class FakeHomey:
     """The Homey Pro Web API: device and zone lists, one device, one capability write."""
 
     def __init__(self):
-        self.zones = {"z1": {"id": "z1", "name": "Zone A"}, "z2": {"id": "z2", "name": "Zone B"}}
+        self.zones = {"z1": {"id": "z1", "name": "Zone A"}, "z2": {"id": "z2", "name": "Zone B"},
+                      "z3": {"id": "z3", "name": "Kitchen"}}
         self.devices = {d["id"]: d for d in [
             device("aaaa", "Lamp", "light", onoff=False, dim=0.5),
             device("bbbb", "Front door", "lock", "z2", locked=True, onoff=None),
             device("cccc", "Kettle plug", "socket", onoff=True, measure_power=None),
-            device("dddd", "Speaker", "speaker", volume_set=0.2)]}
+            device("dddd", "Speaker", "speaker", volume_set=0.2),
+            device("k1", "Harbor Lights", "socket", "z3", onoff=False, dim=1.0),
+            device("k2", "Pendant Lights", "socket", "z3", onoff=False),
+            device("k3", "Aquarium Pump", "socket", "z3", onoff=True)]}
         self.down = False
         self.requests = []
 
@@ -67,11 +71,14 @@ def call(skill, name, **arguments):
     handlers, results = {}, []
     skill.register(SimpleNamespace(register_function=lambda n, h: handlers.setdefault(n, h)))
 
-    async def result_callback(result):
-        results.append(result)
+    async def result_callback(result, properties=None):
+        results.append((result, properties))
 
     asyncio.run(handlers[name](SimpleNamespace(arguments=arguments, result_callback=result_callback)))
-    return results[0]
+    result, properties = results[0]
+    # a change that worked ends the turn (the ack was its answer); anything else goes back to the model
+    assert (properties is not None and properties.run_llm is False) == (result.get("ok") is True)
+    return result
 
 
 def test_instructions_hold_the_device_list_with_short_ids_and_no_key(skill):
@@ -80,7 +87,8 @@ def test_instructions_hold_the_device_list_with_short_ids_and_no_key(skill):
     assert "aaaa" not in text and KEY not in text
     # a lock or a speaker is not offered anything to set: the assistant may not control them
     assert "volume_set" not in text and next(l for l in text.splitlines() if "Front door" in l).endswith("(lock)")
-    assert [t.name for t in skill.tools()] == ["get_device", "set_capability"]
+    assert [t.name for t in skill.tools()] == ["get_device", "set_capability", "set_lights"]
+    assert skill.tools()[-1].properties["zone"]["enum"] == ["Kitchen", "Zone A"]  # zones that have lights
     # live test 2026-12-18: "rouge" was refused, the model did not know red is light_hue 0
     assert "light_hue" in text.splitlines()[-1] and "red 0" in text.splitlines()[-1]
 
@@ -137,7 +145,7 @@ def test_refresh_replaces_the_cache_only_when_the_list_changed(skill, homey, tmp
     homey.devices = {"eeee": device("eeee", "Blind", "curtain", windowcoverings_set=0), **homey.devices}
     assert asyncio.run(skill.refresh())
     reloaded = HomeySkill("http://homey.local", KEY, cache)
-    assert "d5 Blind (curtain): windowcoverings_set" in reloaded.instructions()
+    assert "d8 Blind (curtain): windowcoverings_set" in reloaded.instructions()
     assert "d1 Lamp (light)" in reloaded.instructions()  # known devices keep their short id
     assert KEY not in cache.read_text()
 
@@ -145,10 +153,10 @@ def test_refresh_replaces_the_cache_only_when_the_list_changed(skill, homey, tmp
 def test_a_manual_refresh_reaches_the_running_agent(skill, homey, tmp_path):
     homey.devices = {"eeee": device("eeee", "Blind", "curtain", windowcoverings_set=0), **homey.devices}
     assert asyncio.run(HomeySkill("http://homey.local", KEY, tmp_path / "devices.json").refresh())  # the command line
-    assert "d5 Blind (curtain)" in skill.instructions()
+    assert "d8 Blind (curtain)" in skill.instructions()
     homey.devices = {"ffff": device("ffff", "Floor lamp", "light", onoff=False), **homey.devices}
     assert asyncio.run(skill.refresh())
-    assert "d5 Blind (curtain)" in skill.instructions() and "d6 Floor lamp (light)" in skill.instructions()
+    assert "d8 Blind (curtain)" in skill.instructions() and "d9 Floor lamp (light)" in skill.instructions()
 
 
 def test_refresh_keeps_the_old_cache_when_homey_fails(skill, homey, tmp_path):
@@ -177,3 +185,39 @@ def test_set_capability_refuses_values_out_of_a_safe_range(homey, tmp_path, capa
     target = next(d["id"] for d in s.devices if d["homey_id"] == "eeee")
     assert "error" in call(s, "set_capability", device_id=target, capability=capability, value=value)
     assert homey.requests == []
+
+
+def test_set_lights_changes_every_light_of_the_room_named_in_french(skill, homey):
+    # live test 2026-12-21: "lumière à 10 % dans la cuisine" got a question about which device, then API text
+    result = call(skill, "set_lights", zone="cuisine", on=True, brightness=10)
+    assert result == {"ok": True, "zone": "Kitchen", "lights": ["Harbor Lights", "Pendant Lights"]}
+    caps = {k: homey.devices[k]["capabilitiesObj"] for k in ("k1", "k2", "k3")}
+    assert caps["k1"]["onoff"]["value"] is True and caps["k1"]["dim"]["value"] == 0.1
+    assert caps["k2"]["onoff"]["value"] is True
+    assert ("PUT", "/api/manager/devices/device/k3/capability/onoff") not in homey.requests  # not a light
+    assert call(skill, "set_lights", zone="Kitchn", on="false")["ok"]  # misheard name, value as text
+    assert homey.devices["k1"]["capabilitiesObj"]["onoff"]["value"] is False
+
+
+@pytest.mark.parametrize("args", [{"zone": "Zone B", "on": True}, {"zone": "nowhere", "on": True},
+                                  {"zone": "Kitchen", "on": "maybe"}, {"zone": "Kitchen", "on": True, "brightness": 0},
+                                  {"zone": "Kitchen", "on": True, "brightness": True}])
+def test_set_lights_refuses_before_any_request(skill, homey, args):
+    assert "error" in call(skill, "set_lights", **args)
+    assert homey.requests == []
+
+
+def test_a_misheard_light_name_is_found_by_its_sound_and_a_room_request_is_not(skill):
+    def named(heard):
+        return [d["name"] for d in skill.sounds_like(heard)]
+
+    assert named("Turn on the harbor lights.") == ["Harbor Lights"]
+    assert named("Mets les pendante lights à dix pour cent.") == ["Pendant Lights"]
+    assert named("Turn off the pentant lights.") == ["Pendant Lights"]
+    for heard in ("Turn on the kitchen lights.", "Allume la lumière de la cuisine.", "The harbor is dirty."):
+        assert named(heard) == [], heard
+
+
+def test_a_state_sent_as_the_capability_is_understood(skill, homey):
+    assert call(skill, "set_capability", device_id="d3", capability="off", value=True) == {"ok": True}
+    assert homey.devices["cccc"]["capabilitiesObj"]["onoff"]["value"] is False
